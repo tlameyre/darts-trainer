@@ -52,7 +52,7 @@ watch(gameOver, async (over) => {
       settings: { brackets: settings.brackets, order: settings.order, results: results.value },
     })
     const stats = await dbStore.fetchProfileStats()
-    newBadges.value = await badgeStore.checkCheckoutBadges(stats)
+    newBadges.value = await badgeStore.checkSessionBadges(stats)
   }
 })
 

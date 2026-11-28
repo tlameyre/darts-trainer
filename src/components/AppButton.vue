@@ -21,7 +21,7 @@ const props = defineProps({
   tone: {
     type: String,
     default: 'orange',
-    validator: v => ['orange', 'blue', 'green', 'cyan', 'red', 'online', 'tournament', 'teal', 'game', 'black', 'danger', 'inverse', 'muted'].includes(v),
+    validator: v => ['orange', 'blue', 'green', 'cyan', 'red', 'online', 'tournament', 'teal', 'amber', 'game', 'black', 'danger', 'inverse', 'muted'].includes(v),
   },
   color: { type: String, default: null },
   active: { type: Boolean, default: false },
