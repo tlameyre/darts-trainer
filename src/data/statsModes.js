@@ -4,6 +4,7 @@ export const STATS_MODES = [
   { id: 'x01',      label: '501',          color: '#047857' },
   { id: 'checkout', label: 'Checkouts',    color: '#B45309' },
   { id: 'streak',   label: 'Série',        color: '#9F1239' },
+  { id: 'jdc',      label: 'JDC',          color: '#4D7C0F' },
 ]
 
 export const STATS_MODE_COLORS = Object.fromEntries(STATS_MODES.map(m => [m.id, m.color]))

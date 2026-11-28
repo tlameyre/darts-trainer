@@ -283,6 +283,33 @@ create policy "Users manage own checkout_streak_sessions"
 
 
 -- ============================================================
+-- Mode JDC Challenge (routine d'évaluation Junior Darts Corporation)
+-- level : white / violet / yellow / green / blue / red / black (ids de data/jdc.js)
+-- settings.parts : détail de chaque partie pour le récap d'une session sauvegardée
+-- ============================================================
+
+create table public.jdc_sessions (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid references auth.users on delete cascade not null,
+  played_at   timestamptz default now(),
+  total_score int not null,
+  level       text not null,
+  shanghais   int not null default 0,
+  doubles_hit int not null default 0,
+  target_hits int not null default 0,
+  total_darts int not null,
+  duration_s  int not null default 0,
+  settings    jsonb default '{}'::jsonb
+);
+
+alter table public.jdc_sessions enable row level security;
+
+create policy "Users manage own jdc_sessions"
+  on public.jdc_sessions for all
+  using (auth.uid() = user_id);
+
+
+-- ============================================================
 -- Mode Tournoi (format Bracket) — V2 : hôtes, invitation par code,
 -- flow création (pending) → démarrage (in_progress)
 -- ============================================================

@@ -62,7 +62,7 @@ watch(gameOver, async (over) => {
     },
   })
   const stats = await dbStore.fetchProfileStats()
-  newBadges.value = await badgeStore.checkCheckoutBadges(stats)
+  newBadges.value = await badgeStore.checkSessionBadges(stats)
 })
 
 // Like Calcul: the header and the panel turn green or red once the checkout is over
