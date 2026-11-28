@@ -5,6 +5,7 @@ export const BADGE_CATEGORIES = [
   { name: 'Échauffement',     color: '#1D4ED8' },
   { name: 'Calcul',           color: '#EB6343' },
   { name: 'Checkout',         color: '#0891B2' },
+  { name: 'Checkout Streak',  color: '#0F766E' },
   { name: 'Tournoi',          color: '#B45309' },
   { name: 'Régularité',       color: '#0F766E' },
   { name: 'Lancers spéciaux', color: '#7C3AED' },
@@ -76,9 +77,17 @@ const RAW_BADGES = [
   { id: 'checkout_perfect',     label: 'Sans faute',        description: '100% de réussite sur un quiz Checkout (min. 10 questions)', category: 'Checkout' },
   { id: 'checkout_optimal_50',  label: 'Chemin optimal',    description: '50 finishes optimaux au total',                   category: 'Checkout' },
   { id: 'checkout_170',         label: 'Sommet',            description: 'Trouver le checkout du 170 en quiz',              category: 'Checkout' },
-  { id: 'checkout_streak_5',    label: 'En rythme',         description: '5 checkouts d\'affilée en Checkout Streak',        category: 'Checkout' },
-  { id: 'checkout_streak_10',   label: 'Sans trembler',     description: '10 checkouts d\'affilée en Checkout Streak',       category: 'Checkout' },
-  { id: 'checkout_streak_20',   label: 'Métronome',         description: '20 checkouts d\'affilée en Checkout Streak',       category: 'Checkout' },
+
+  // ── Checkout Streak ───────────────────────────────────────
+  { id: 'checkout_streak_5',            label: 'En rythme',      description: '5 checkouts d\'affilée',                              category: 'Checkout Streak' },
+  { id: 'checkout_streak_10',           label: 'Sans trembler',  description: '10 checkouts d\'affilée',                             category: 'Checkout Streak' },
+  { id: 'checkout_streak_20',           label: 'Métronome',      description: '20 checkouts d\'affilée',                             category: 'Checkout Streak' },
+  { id: 'checkout_streak_50',           label: 'Machine',        description: '50 checkouts d\'affilée',                             category: 'Checkout Streak' },
+  { id: 'checkout_streak_sessions_10',  label: 'Entraîné',       description: '10 sessions Checkout Streak complétées',               category: 'Checkout Streak' },
+  { id: 'checkout_streak_wins_100',     label: 'Centurion',      description: '100 checkouts réussis en Checkout Streak',             category: 'Checkout Streak' },
+  { id: 'checkout_streak_big',          label: 'Gros calibre',   description: 'Réussir un checkout de 131 ou plus en Checkout Streak', category: 'Checkout Streak' },
+  { id: 'checkout_streak_blind',        label: 'À l\'aveugle',   description: '5 checkouts d\'affilée sans afficher la route',       category: 'Checkout Streak' },
+  { id: 'checkout_streak_pressure',     label: 'Sous pression',  description: '5 checkouts d\'affilée avec 3 fléchettes par checkout', category: 'Checkout Streak' },
 
   // ── Tournoi ───────────────────────────────────────────────
   { id: 'tournament_played',    label: 'Participant',       description: 'Terminer un tournoi',                            category: 'Tournoi' },
@@ -125,7 +134,9 @@ const MARKS = {
 
   checkout_sessions_10: '10', checkout_sessions_50: '50',
   checkout_perfect: '100%', checkout_optimal_50: '50', checkout_170: '170',
-  checkout_streak_5: '×5', checkout_streak_10: '×10', checkout_streak_20: '×20',
+  checkout_streak_5: '×5', checkout_streak_10: '×10', checkout_streak_20: '×20', checkout_streak_50: '×50',
+  checkout_streak_sessions_10: '10', checkout_streak_wins_100: '100', checkout_streak_big: '131+',
+  checkout_streak_blind: '?', checkout_streak_pressure: '3fl',
 
   tournament_played: 'T', tournament_won: 'W', tournament_won_3: '×3',
 

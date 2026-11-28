@@ -371,7 +371,7 @@ export const useDbStore = defineStore('db', () => {
       supabase.from('warmup_sessions').select('played_at, total_darts, accuracy').eq('user_id', user.id),
       supabase.from('x01_sessions').select('played_at, start_score, total_darts, avg_volley, highest_finish, min_darts, settings').eq('user_id', user.id),
       supabase.from('checkout_sessions').select('played_at, questions, correct_count, optimal_count, settings').eq('user_id', user.id),
-      supabase.from('checkout_streak_sessions').select('played_at, best_streak').eq('user_id', user.id),
+      supabase.from('checkout_streak_sessions').select('played_at, best_streak, successes, settings').eq('user_id', user.id),
       supabase.from('tournament_participants').select('id, tournament_id').eq('user_id', user.id),
     ])
 
@@ -432,6 +432,11 @@ export const useDbStore = defineStore('db', () => {
 
     // Checkout streak
     const bestCheckoutStreak = streakSessions?.reduce((best, r) => Math.max(best, r.best_streak ?? 0), 0) ?? 0
+    const checkoutStreakWins = streakSessions?.reduce((sum, r) => sum + (r.successes ?? 0), 0) ?? 0
+    const hasBigStreakCheckout = streakSessions?.some(r =>
+      r.settings?.results?.some(q => q.success && q.score >= 131)) ?? false
+    const hasBlindStreak = streakSessions?.some(r => r.settings?.showRoute === false && r.best_streak >= 5) ?? false
+    const hasPressureStreak = streakSessions?.some(r => r.settings?.limit === 3 && r.best_streak >= 5) ?? false
 
     // Regularity
     const playedDates = [gameSessions, warmupSessions, x01Sessions, checkoutSessions, streakSessions]
@@ -447,6 +452,7 @@ export const useDbStore = defineStore('db', () => {
       avgAccuracy, bestAccuracy, bestStreak, totalCorrect, avgAccuracy10, avg80eligible,
       x01Wins, bestX01Avg, bestX01Finish, hasNineDarter,
       checkoutOptimalTotal, hasPerfectCheckout, hasCheckout170, checkoutStreakSessionsCount, bestCheckoutStreak,
+      checkoutStreakWins, hasBigStreakCheckout, hasBlindStreak, hasPressureStreak,
       bestDaysStreak, maxSessionsWeek,
       tournamentsPlayed, tournamentsWon,
     }
