@@ -98,12 +98,11 @@ export function useCheckoutStreak({ limit = 9, brackets, order = "random", count
 
   function finishTarget(success) {
     const earned = success ? bracketPoints(target.value) : 0;
-    const previousStreak = streak.value;
-    streak.value = success ? previousStreak + 1 : 0;
+    streak.value = success ? streak.value + 1 : 0;
     bestStreak.value = Math.max(bestStreak.value, streak.value);
     points.value += earned;
     results.value.push({ score: target.value, success, darts: [...targetDarts], dartsUsed: thrown.value, points: earned });
-    lastResult.value = { success, score: target.value, points: earned, previousStreak, dartsUsed: thrown.value };
+    lastResult.value = { success, points: earned };
     phase.value = "result";
     schedule(advance, RESULT_PAUSE_MS);
   }

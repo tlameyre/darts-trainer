@@ -120,7 +120,7 @@ const routeCells = computed(() => Array.from({ length: 3 }, (_, i) => props.rout
     justify-content: center;
     border-radius: $radius-sm;
     background: $white;
-    color: var(--tone);
+    color: var(--game-tone, var(--tone));
     line-height: 1;
 
     &--empty {

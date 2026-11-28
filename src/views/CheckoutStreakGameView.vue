@@ -6,7 +6,6 @@ import GameHeaderButton from '../components/game/GameHeaderButton.vue'
 import GameStatusBar from '../components/game/GameStatusBar.vue'
 import GameInput from '../components/game/GameInput.vue'
 import StreakPanel from '../components/checkout-streak/StreakPanel.vue'
-import StreakResultBanner from '../components/checkout-streak/StreakResultBanner.vue'
 import StreakRecap from '../components/checkout-streak/StreakRecap.vue'
 import BadgeUnlockOverlay from '../components/BadgeUnlockOverlay.vue'
 import { useGameStore } from '../store/gameStore.js'
@@ -66,7 +65,13 @@ watch(gameOver, async (over) => {
   newBadges.value = await badgeStore.checkCheckoutBadges(stats)
 })
 
-const checkoutNumber = computed(() => `Checkout n°${progress.value.index}`)
+// Like Calcul: the header and the panel turn green or red once the checkout is over
+const feedback = computed(() => (lastResult.value ? (lastResult.value.success ? 'ok' : 'ko') : null))
+const statusLabel = computed(() => {
+  if (!lastResult.value) return `Checkout n°${progress.value.index}`
+  const { success, points } = lastResult.value
+  return success ? `Réussi · +${points} pt${points > 1 ? 's' : ''}` : 'Raté'
+})
 const countProgress = computed(() => Number.isFinite(progress.value.total)
   ? { ratio: (progress.value.index - 1) / progress.value.total, text: `${progress.value.index}/${progress.value.total}` }
   : null)
@@ -107,6 +112,7 @@ onUnmounted(() => cleanup())
     class="streak-game"
     title="Checkout Streak"
     tone="teal"
+    :feedback="feedback"
     style="--entry-height: 52dvh"
     @exit="backToSettings"
   >
@@ -128,8 +134,7 @@ onUnmounted(() => cleanup())
     </template>
 
     <template #status>
-      <StreakResultBanner v-if="lastResult" class="streak-game__banner" :result="lastResult" />
-      <GameStatusBar v-else :label="checkoutNumber" :progress="countProgress">
+      <GameStatusBar :label="statusLabel" :progress="countProgress">
         <span class="streak-game__visit">{{ visitLabel }}</span>
       </GameStatusBar>
     </template>
@@ -149,8 +154,6 @@ onUnmounted(() => cleanup())
 .streak-game {
   --game-color: var(--tone);
 
-  &__banner { margin: $padding-sm $padding-md 0; }
-
   &__visit {
     @include title-md;
     padding: $padding-xxs $padding-xs;
@@ -163,7 +166,6 @@ onUnmounted(() => cleanup())
 
 @media (min-width: $bp-laptop) {
   .streak-game {
-    &__banner { margin: 0; }
     &__visit { @include title-lg; padding: $padding-xs $padding-sm; }
   }
 }
