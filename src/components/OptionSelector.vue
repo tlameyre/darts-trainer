@@ -5,7 +5,7 @@ defineProps({
   label: { type: String, required: true },
   options: { type: Array, required: true },
   modelValue: { required: true },
-  tone: { type: String, default: 'orange', validator: v => ['orange', 'blue', 'green', 'cyan', 'online', 'tournament'].includes(v) },
+  tone: { type: String, default: 'orange', validator: v => ['orange', 'blue', 'green', 'cyan', 'online', 'tournament', 'teal'].includes(v) },
 })
 
 defineEmits(['update:modelValue'])
@@ -90,6 +90,11 @@ defineEmits(['update:modelValue'])
   &--tournament &__option--active {
     background: $mode-tournament;
     border-color: $mode-tournament;
+  }
+
+  &--teal &__option--active {
+    background: $mode-streak;
+    border-color: $mode-streak;
   }
 
   &--cyan &__option--active {

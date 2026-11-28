@@ -23,6 +23,8 @@ import CheckoutSettingsView from "../views/CheckoutSettingsView.vue";
 import CheckoutGameView from "../views/CheckoutGameView.vue";
 import CheckoutWikiView from "../views/CheckoutWikiView.vue";
 import CheckoutWikiDetailView from "../views/CheckoutWikiDetailView.vue";
+import CheckoutStreakSettingsView from "../views/CheckoutStreakSettingsView.vue";
+import CheckoutStreakGameView from "../views/CheckoutStreakGameView.vue";
 import TacticsSettingsView from "../views/TacticsSettingsView.vue";
 import TacticsStarterOrderView from "../views/TacticsStarterOrderView.vue";
 import TacticsGameView from "../views/TacticsGameView.vue";
@@ -143,6 +145,18 @@ const routes = [
     path: "/checkouts/play",
     name: "checkout-game",
     component: CheckoutGameView,
+    meta: { hideNav: true },
+  },
+  {
+    path: "/checkout-streak",
+    name: "streak-settings",
+    component: CheckoutStreakSettingsView,
+    meta: { hideNav: true },
+  },
+  {
+    path: "/checkout-streak/play",
+    name: "streak-game",
+    component: CheckoutStreakGameView,
     meta: { hideNav: true },
   },
   {

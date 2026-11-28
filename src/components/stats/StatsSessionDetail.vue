@@ -8,6 +8,7 @@ import ScoreRecap from '../score/ScoreRecap.vue'
 import WarmupEndRecap from '../warmup/WarmupEndRecap.vue'
 import X01MatchEnd from '../x01/X01MatchEnd.vue'
 import CheckoutRecap from '../checkout/CheckoutRecap.vue'
+import StreakRecap from '../checkout-streak/StreakRecap.vue'
 import JdcEndRecap from '../jdc/JdcEndRecap.vue'
 import { matchTone, matchColorVar } from '../../utils/matchTone.js'
 
@@ -111,7 +112,7 @@ const scorePercent = computed(() => {
 const inLegDetail = ref(false)
 watch(() => [props.show, props.session?.id], () => { inLegDetail.value = false })
 
-const HEADER_TONES = { score: 'orange', warmup: 'blue', checkout: 'cyan', jdc: 'amber' }
+const HEADER_TONES = { score: 'orange', warmup: 'blue', checkout: 'cyan', streak: 'teal', jdc: 'amber' }
 
 // A saved online match carries its context in the session settings
 const headerTone = computed(() => props.mode === 'x01'
@@ -146,6 +147,12 @@ const jdcSummary = computed(() => {
     targetHits: s.target_hits,
     totalDarts: s.total_darts,
   }
+})
+
+const streakStats = computed(() => {
+  const s = props.session
+  if (!s) return null
+  return { attempts: s.attempts, successes: s.successes, bestStreak: s.best_streak, points: s.points }
 })
 
 function formatDate(iso) {
@@ -227,6 +234,12 @@ function formatDate(iso) {
         v-else-if="mode === 'checkout'"
         class="session-detail__recap"
         variant="quiz" :session-stats="checkoutStats" :results="session.settings?.results ?? []" hide-actions
+      />
+
+      <StreakRecap
+        v-else-if="mode === 'streak'"
+        class="session-detail__recap"
+        :session-stats="streakStats" :results="session.settings?.results ?? []" hide-actions
       />
 
       <JdcEndRecap

@@ -42,6 +42,17 @@ export const GAME_MODES = [
     group: "train",
   },
   {
+    id: "checkout-streak",
+    label: "Série",
+    color: "#0F766E",
+    ink: "#0F766E",
+    icon: "dart",
+    settingsRoute: "streak-settings",
+    description: "Enchaîne un maximum de checkouts d'affilée.",
+    players: ["solo"],
+    group: "train",
+  },
+  {
     id: "jdc",
     label: "JDC Challenge",
     color: "#A16207",

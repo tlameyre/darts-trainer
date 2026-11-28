@@ -50,12 +50,16 @@ function routeKey(darts) {
   return darts.map((d) => `${d.type}:${d.sector ?? "b"}:${d.pts}`).join("-");
 }
 
+/** Vrai si `dart` peut clore un leg : un double ou le bull (50). */
+export function isDoubleOut(dart) {
+  return dart.type === "double" || (dart.type === "bull" && dart.pts === 50);
+}
+
 /** Vrai si `darts` est un finish valide pour `score` (double-out, ≤ 3 fléchettes). */
 export function isValidFinish(darts, score) {
   if (!darts.length || darts.length > 3) return false;
   const sum = darts.reduce((s, d) => s + d.pts, 0);
-  const last = darts[darts.length - 1];
-  return sum === score && (last.type === "double" || (last.type === "bull" && last.pts === 50));
+  return sum === score && isDoubleOut(darts[darts.length - 1]);
 }
 
 /** Vrai si `darts` correspond exactement à la route recommandée (ordre inclus). */

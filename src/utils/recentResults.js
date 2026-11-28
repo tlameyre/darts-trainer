@@ -9,7 +9,7 @@ const minutes = (seconds) => Math.max(1, Math.round(seconds / 60))
 
 // Latest sessions across the recorded modes, newest first:
 // [{ id, color, icon, title, sub, badge }]
-export function recentResults({ score = [], warmup = [], checkout = [], x01 = [], jdc = [] }, limit = 3) {
+export function recentResults({ score = [], warmup = [], checkout = [], streak = [], x01 = [], jdc = [] }, limit = 3) {
   const rows = [
     ...score.map((r) => ({
       mode: modeOf('score-training'), row: r,
@@ -25,6 +25,11 @@ export function recentResults({ score = [], warmup = [], checkout = [], x01 = []
       mode: modeOf('checkout'), row: r,
       detail: `${r.questions} questions`,
       badge: `${r.correct_count}/${r.questions}`,
+    })),
+    ...streak.map((r) => ({
+      mode: modeOf('checkout-streak'), row: r,
+      detail: `${r.attempts} checkouts`,
+      badge: `×${r.best_streak}`,
     })),
     ...jdc.map((r) => ({
       mode: modeOf('jdc'), row: r,

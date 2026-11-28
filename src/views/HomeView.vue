@@ -21,7 +21,7 @@ const props = defineProps({
   mockActivity:    { type: Array, default: null },
   mockBadges:      { type: Array, default: null },
   mockTournaments: { type: Array, default: null },
-  // { score, warmup, checkout, x01, jdc } — raw session rows
+  // { score, warmup, checkout, streak, x01, jdc } — raw session rows
   mockSessions:    { type: Object, default: null },
 })
 
@@ -33,7 +33,7 @@ const tournamentStore = useTournamentStore()
 const activity          = ref(props.mockActivity ?? [])
 const userBadges        = ref(props.mockBadges ?? [])
 const activeTournaments = ref(props.mockTournaments ?? [])
-const sessions          = ref({ score: [], warmup: [], checkout: [], x01: [], jdc: [], ...props.mockSessions })
+const sessions          = ref({ score: [], warmup: [], checkout: [], streak: [], x01: [], jdc: [], ...props.mockSessions })
 
 // Long enough to cover any realistic day streak
 const ACTIVITY_DAYS = 365
@@ -49,8 +49,9 @@ onMounted(() => {
   dbStore.fetchGameSessions(RESULTS_COUNT).then((rows) => { sessions.value.score = rows })
   dbStore.fetchWarmupSessions(RESULTS_COUNT).then((rows) => { sessions.value.warmup = rows })
   dbStore.fetchCheckoutSessions(RESULTS_COUNT).then((rows) => { sessions.value.checkout = rows })
-  dbStore.fetchX01Sessions(RESULTS_COUNT).then((rows) => { sessions.value.x01 = rows })
+  dbStore.fetchCheckoutStreakSessions(RESULTS_COUNT).then((rows) => { sessions.value.streak = rows })
   dbStore.fetchJdcSessions(RESULTS_COUNT).then((rows) => { sessions.value.jdc = rows })
+  dbStore.fetchX01Sessions(RESULTS_COUNT).then((rows) => { sessions.value.x01 = rows })
 })
 
 const { displayName, initials } = useProfileDisplay()
@@ -60,7 +61,7 @@ const colorOf   = (id) => GAME_MODES.find((m) => m.id === id).color
 const playColor  = colorOf('x01')
 const trainColor = colorOf('score-training')
 
-const activityModes = new Set(['score-training', 'warmup', 'checkout', 'jdc', 'x01'])
+const activityModes = new Set(['score-training', 'warmup', 'checkout', 'checkout-streak', 'jdc', 'x01'])
 const weekModes     = GAME_MODES.filter((m) => activityModes.has(m.id))
 
 const week     = computed(() => weekActivity(activity.value))
