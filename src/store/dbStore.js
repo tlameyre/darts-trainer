@@ -417,7 +417,7 @@ export const useDbStore = defineStore('db', () => {
       supabase.from('x01_sessions').select('played_at, start_score, total_darts, avg_volley, highest_finish, min_darts, settings').eq('user_id', user.id),
       supabase.from('checkout_sessions').select('played_at, questions, correct_count, optimal_count, settings').eq('user_id', user.id),
       supabase.from('checkout_streak_sessions').select('played_at, best_streak, successes, settings').eq('user_id', user.id),
-      supabase.from('jdc_sessions').select('played_at, total_darts').eq('user_id', user.id),
+      supabase.from('jdc_sessions').select('played_at, total_darts, total_score, shanghais, doubles_hit, settings').eq('user_id', user.id),
       supabase.from('tournament_participants').select('id, tournament_id').eq('user_id', user.id),
     ])
 
@@ -486,6 +486,13 @@ export const useDbStore = defineStore('db', () => {
     const hasBlindStreak = streakSessions?.some(r => r.settings?.showRoute === false && r.best_streak >= 5) ?? false
     const hasPressureStreak = streakSessions?.some(r => r.settings?.limit === 3 && r.best_streak >= 5) ?? false
 
+    // JDC Challenge
+    const bestJdcScore      = jdcSessions?.reduce((best, r) => Math.max(best, r.total_score ?? 0), 0) ?? 0
+    const bestJdcShanghais  = jdcSessions?.reduce((best, r) => Math.max(best, r.shanghais ?? 0), 0) ?? 0
+    const jdcShanghaisTotal = jdcSessions?.reduce((sum, r) => sum + (r.shanghais ?? 0), 0) ?? 0
+    const bestJdcDoubles    = jdcSessions?.reduce((best, r) => Math.max(best, r.doubles_hit ?? 0), 0) ?? 0
+    const hasJdcBull        = jdcSessions?.some(r => r.settings?.parts?.some(p => p.bullHit)) ?? false
+
     // Regularity
     const playedDates = [gameSessions, warmupSessions, x01Sessions, checkoutSessions, streakSessions, jdcSessions]
       .flatMap(rows => (rows ?? []).map(r => r.played_at))
@@ -501,6 +508,7 @@ export const useDbStore = defineStore('db', () => {
       x01Wins, bestX01Avg, bestX01Finish, hasNineDarter,
       checkoutOptimalTotal, hasPerfectCheckout, hasCheckout170, checkoutStreakSessionsCount, bestCheckoutStreak,
       checkoutStreakWins, hasBigStreakCheckout, hasBlindStreak, hasPressureStreak,
+      bestJdcScore, bestJdcShanghais, jdcShanghaisTotal, bestJdcDoubles, hasJdcBull,
       bestDaysStreak, maxSessionsWeek,
       tournamentsPlayed, tournamentsWon,
     }

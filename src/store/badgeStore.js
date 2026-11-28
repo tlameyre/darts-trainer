@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { supabase } from '../lib/supabase.js'
 import { useAuthStore } from './authStore.js'
-import { BADGES, getBadge } from '../data/badges.js'
+import { BADGES, getBadge, JDC_BADGE_LEVELS, JDC_DOUBLES_COUNT } from '../data/badges.js'
 
 const MIN_VOLLEYS = 5   // min. 5 volées (15 fléchettes) pour les badges de précision
 
@@ -18,6 +18,11 @@ const STAT_THRESHOLDS = {
   checkout_streak_sessions_10: ['checkoutStreakSessionsCount', 10], checkout_streak_wins_100: ['checkoutStreakWins', 100],
   checkout_streak_big: ['hasBigStreakCheckout', 1], checkout_streak_blind: ['hasBlindStreak', 1],
   checkout_streak_pressure: ['hasPressureStreak', 1],
+  jdc_first: ['jdcSessionsCount', 1], jdc_sessions_10: ['jdcSessionsCount', 10], jdc_sessions_50: ['jdcSessionsCount', 50],
+  ...Object.fromEntries(JDC_BADGE_LEVELS.map(level => [`jdc_level_${level.id}`, ['bestJdcScore', level.min]])),
+  jdc_shanghai_3: ['bestJdcShanghais', 3], jdc_shanghai_25: ['jdcShanghaisTotal', 25],
+  jdc_doubles_10: ['bestJdcDoubles', 10], jdc_doubles_all: ['bestJdcDoubles', JDC_DOUBLES_COUNT],
+  jdc_bull: ['hasJdcBull', 1],
   tournament_played: ['tournamentsPlayed', 1], tournament_won: ['tournamentsWon', 1], tournament_won_3: ['tournamentsWon', 3],
   days_streak_3: ['bestDaysStreak', 3], days_streak_7: ['bestDaysStreak', 7], days_streak_30: ['bestDaysStreak', 30],
   week_5_sessions: ['maxSessionsWeek', 5],
