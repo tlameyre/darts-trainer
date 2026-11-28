@@ -38,6 +38,7 @@ import { generateBracket, resolveMatches } from '../composables/useTournamentBra
 import { generateLeagueSchedule, computeStandings } from '../composables/useChampionship.js'
 import { useGameStore } from '../store/gameStore.js'
 import CheckoutRecap from '../components/checkout/CheckoutRecap.vue'
+import JdcEndRecap from '../components/jdc/JdcEndRecap.vue'
 import { getCheckout } from '../composables/useCheckouts.js'
 
 const router    = useRouter()
@@ -50,7 +51,7 @@ const showLobbyPreview = ref(false)
 const showHomePreview = ref(false)
 const daysAgo = (n) => new Date(Date.now() - n * 24 * 60 * 60 * 1000).toISOString()
 const mockHomeActivity = [
-  { mode: 'warmup', playedAt: daysAgo(0) }, { mode: 'checkout', playedAt: daysAgo(0) },
+  { mode: 'warmup', playedAt: daysAgo(0) }, { mode: 'checkout', playedAt: daysAgo(0) }, { mode: 'jdc', playedAt: daysAgo(0) },
   { mode: 'score-training', playedAt: daysAgo(1) }, { mode: 'x01', playedAt: daysAgo(2) },
   { mode: 'x01', playedAt: daysAgo(2) }, { mode: 'warmup', playedAt: daysAgo(3) },
 ]
@@ -63,6 +64,7 @@ const mockHomeSessions = {
   x01: [{ id: 'mock-x01', played_at: daysAgo(1), legs_played: 3, avg_volley: 48.6 }],
   warmup: [{ id: 'mock-warmup', played_at: daysAgo(1), zone: 'D16+T20', accuracy: 64, duration_s: 480 }],
   checkout: [{ id: 'mock-checkout', played_at: daysAgo(4), questions: 20, correct_count: 14 }],
+  jdc: [{ id: 'mock-jdc', played_at: daysAgo(2), total_score: 746, level: 'red' }],
 }
 
 // --- Preview FriendsView ---
@@ -296,6 +298,28 @@ const mockCheckoutStats = {
   points: mockCheckoutResults.reduce((s, r) => s + r.points, 0),
 }
 
+// --- Preview JDC Challenge (partie mockée au 1er numéro, récap fictif) ---
+function openMockJdcGame() {
+  gameStore.gameSettings = { mode: 'jdc' }
+  router.push({ name: 'jdc-game' })
+}
+
+const showJdcRecapPreview = ref(false)
+const mockJdcSummary = {
+  totalScore: 746,
+  levelId: 'red',
+  parts: [
+    { id: 1, title: 'Shanghai 10 → 15', score: 182, darts: 18, hits: 8, shanghais: 0, doublesHit: 0, doublesThrown: 0, bullHit: false },
+    { id: 2, title: 'Doubles 1 → 20 + bull', score: 350, darts: 21, hits: 7, shanghais: 0, doublesHit: 7, doublesThrown: 20, bullHit: false },
+    { id: 3, title: 'Shanghai 15 → 20', score: 214, darts: 18, hits: 5, shanghais: 1, doublesHit: 0, doublesThrown: 0, bullHit: false },
+  ],
+  shanghais: 1,
+  doublesHit: 7,
+  doublesThrown: 20,
+  targetHits: 20,
+  totalDarts: 57,
+}
+
 // --- Preview SvgDartboard ---
 const showDartboardPreview = ref(false)
 const lastDart = ref(null)
@@ -492,6 +516,28 @@ const mockProfileData = {
           <h3 class="dev__group-title">Réglages</h3>
           <div class="dev__buttons">
             <button class="dev__btn" @click="go('warmup-settings')">Réglages Warmup</button>
+          </div>
+        </div>
+    </section>
+
+    <section class="dev__section">
+      <h2 class="dev__section-title">JDC Challenge</h2>
+        <div class="dev__group">
+          <h3 class="dev__group-title">Réglages</h3>
+          <div class="dev__buttons">
+            <button class="dev__btn" @click="go('jdc-settings')">Réglages JDC</button>
+          </div>
+        </div>
+        <div class="dev__group">
+          <h3 class="dev__group-title">En jeu</h3>
+          <div class="dev__buttons">
+            <button class="dev__btn" @click="openMockJdcGame">Partie JDC</button>
+          </div>
+        </div>
+        <div class="dev__group">
+          <h3 class="dev__group-title">Fin</h3>
+          <div class="dev__buttons">
+            <button class="dev__btn" @click="showJdcRecapPreview = true">Récap — fin de partie</button>
           </div>
         </div>
     </section>
@@ -782,6 +828,12 @@ const mockProfileData = {
         @home="checkoutRecapPreview = null"
       />
       <button class="dev__close-preview" @click="checkoutRecapPreview = null">✕ Fermer</button>
+    </div>
+
+    <!-- JdcEndRecap plein écran -->
+    <div v-if="showJdcRecapPreview" class="dev__fullscreen-preview dev__co-recap">
+      <JdcEndRecap :summary="mockJdcSummary" @restart="showJdcRecapPreview = false" @home="showJdcRecapPreview = false" />
+      <button class="dev__close-preview" @click="showJdcRecapPreview = false">✕ Fermer</button>
     </div>
 
     <!-- SvgDartboard plein écran -->

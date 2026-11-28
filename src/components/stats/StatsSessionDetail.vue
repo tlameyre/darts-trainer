@@ -8,6 +8,7 @@ import ScoreRecap from '../score/ScoreRecap.vue'
 import WarmupEndRecap from '../warmup/WarmupEndRecap.vue'
 import X01MatchEnd from '../x01/X01MatchEnd.vue'
 import CheckoutRecap from '../checkout/CheckoutRecap.vue'
+import JdcEndRecap from '../jdc/JdcEndRecap.vue'
 import { matchTone, matchColorVar } from '../../utils/matchTone.js'
 
 const props = defineProps({
@@ -110,7 +111,7 @@ const scorePercent = computed(() => {
 const inLegDetail = ref(false)
 watch(() => [props.show, props.session?.id], () => { inLegDetail.value = false })
 
-const HEADER_TONES = { score: 'orange', warmup: 'blue', checkout: 'cyan' }
+const HEADER_TONES = { score: 'orange', warmup: 'blue', checkout: 'cyan', jdc: 'amber' }
 
 // A saved online match carries its context in the session settings
 const headerTone = computed(() => props.mode === 'x01'
@@ -128,6 +129,22 @@ const checkoutStats = computed(() => {
     optimal: s.optimal_count,
     bestStreak: s.best_streak,
     points: s.points,
+  }
+})
+
+const jdcSummary = computed(() => {
+  const s = props.session
+  if (!s || props.mode !== 'jdc') return null
+  const parts = s.settings?.parts ?? []
+  return {
+    totalScore: s.total_score,
+    levelId: s.level,
+    parts,
+    shanghais: s.shanghais,
+    doublesHit: s.doubles_hit,
+    doublesThrown: parts.reduce((sum, p) => sum + p.doublesThrown, 0),
+    targetHits: s.target_hits,
+    totalDarts: s.total_darts,
   }
 })
 
@@ -210,6 +227,13 @@ function formatDate(iso) {
         v-else-if="mode === 'checkout'"
         class="session-detail__recap"
         variant="quiz" :session-stats="checkoutStats" :results="session.settings?.results ?? []" hide-actions
+      />
+
+      <JdcEndRecap
+        v-else-if="mode === 'jdc' && jdcSummary"
+        class="session-detail__recap"
+        :summary="jdcSummary"
+        hide-actions
       />
     </div>
   </Transition>

@@ -1,8 +1,10 @@
 <script setup>
+import AppButton from '../AppButton.vue'
+
 // End-of-game layout shared by the training modes: colored hero with the
 // success rate and totals, then a scrollable list of rows (default slot).
 defineProps({
-  tone: { type: String, default: 'orange', validator: v => ['orange', 'blue', 'cyan'].includes(v) },
+  tone: { type: String, default: 'orange', validator: v => ['orange', 'blue', 'cyan', 'amber'].includes(v) },
   title: { type: String, default: 'Récap de la session' },
   percent: { type: Number, required: true },
   unit: { type: String, default: '%' },
@@ -31,6 +33,7 @@ defineEmits(['primary', 'home'])
           <span class="game-recap__badge-label">{{ badgeLabel }}</span>
         </div>
       </div>
+      <slot name="hero-extra" />
       <div v-if="stats.length" class="game-recap__stats" :style="{ gridTemplateColumns: `repeat(${statsColumns}, minmax(0, 1fr))` }">
         <div v-for="stat in stats" :key="stat.label" class="game-recap__stat">
           <span class="game-recap__stat-value">{{ stat.value }}</span>
@@ -72,6 +75,10 @@ defineEmits(['primary', 'home'])
 
   &--cyan {
     --recap-color: #{$mode-checkout};
+  }
+
+  &--amber {
+    --recap-color: #{$mode-jdc};
   }
 
   &__hero {
