@@ -13,6 +13,7 @@ const STAT_THRESHOLDS = {
   checkout_sessions_10: ['checkoutSessionsCount', 10], checkout_sessions_50: ['checkoutSessionsCount', 50],
   checkout_perfect: ['hasPerfectCheckout', 1], checkout_optimal_50: ['checkoutOptimalTotal', 50],
   checkout_170: ['hasCheckout170', 1],
+  checkout_streak_5: ['bestCheckoutStreak', 5], checkout_streak_10: ['bestCheckoutStreak', 10], checkout_streak_20: ['bestCheckoutStreak', 20],
   tournament_played: ['tournamentsPlayed', 1], tournament_won: ['tournamentsWon', 1], tournament_won_3: ['tournamentsWon', 3],
   days_streak_3: ['bestDaysStreak', 3], days_streak_7: ['bestDaysStreak', 7], days_streak_30: ['bestDaysStreak', 30],
   week_5_sessions: ['maxSessionsWeek', 5],
@@ -262,7 +263,7 @@ export const useBadgeStore = defineStore('badge', () => {
     return unlockBadges([...toUnlock, ...newStatBadgeIds(unlocked, cumulativeStats)])
   }
 
-  // ── Checks après session Checkout ────────────────────────────────────────────
+  // ── Checks après session Checkout (quiz et Checkout Streak) ──────────────────
 
   async function checkCheckoutBadges(cumulativeStats) {
     if (!getUser()) return []

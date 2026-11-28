@@ -8,7 +8,7 @@ import IconButton from '../components/IconButton.vue'
 import SettingsLayout from '../components/settings/SettingsLayout.vue'
 import SettingsSection from '../components/settings/SettingsSection.vue'
 import CustomValueInput from '../components/settings/CustomValueInput.vue'
-import AppIcon from '../components/AppIcon.vue'
+import CheckoutBracketTiles from '../components/checkout/CheckoutBracketTiles.vue'
 import { useGameStore } from '../store/gameStore.js'
 import { CHECKOUT_BRACKETS, CHECKOUT_DATA_SOURCE } from '../composables/useCheckouts.js'
 
@@ -55,15 +55,6 @@ const recap = computed(() => [
   orderOptions.find(o => o.value === settings.order).label,
   `${settings.brackets.length} tranche${settings.brackets.length > 1 ? 's' : ''}`,
 ])
-
-function toggleBracket(label) {
-  const i = settings.brackets.indexOf(label)
-  if (i >= 0) {
-    if (settings.brackets.length > 1) settings.brackets.splice(i, 1)
-  } else {
-    settings.brackets.push(label)
-  }
-}
 
 function startGame() {
   const brackets = CHECKOUT_BRACKETS
@@ -123,26 +114,7 @@ function startGame() {
       </div>
     </SettingsSection>
 
-    <SettingsSection
-      class="settings__brackets-section"
-      label="Tranches de checkout"
-      :hint="`${settings.brackets.length} sélectionnée${settings.brackets.length > 1 ? 's' : ''}`"
-    >
-      <div class="settings__brackets">
-        <button
-          v-for="b in CHECKOUT_BRACKETS"
-          :key="b.label"
-          class="settings__bracket"
-          :class="{ 'settings__bracket--on': settings.brackets.includes(b.label) }"
-          :aria-pressed="settings.brackets.includes(b.label)"
-          @click="toggleBracket(b.label)"
-        >
-          <AppIcon v-if="settings.brackets.includes(b.label)" class="settings__bracket-check" name="check" :width="14" :height="14" />
-          <span class="settings__bracket-label">{{ b.label }}</span>
-          <span class="settings__bracket-pts">{{ b.points }} pt{{ b.points > 1 ? 's' : '' }}</span>
-        </button>
-      </div>
-    </SettingsSection>
+    <CheckoutBracketTiles v-model="settings.brackets" class="settings__brackets-section" />
 
     <OptionSelector v-model="settings.order" class="settings__order" label="Ordre" :options="orderOptions" tone="cyan" />
 
@@ -214,50 +186,6 @@ function startGame() {
     background: $tint-20;
   }
 
-  &__brackets {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: $gap-xs;
-  }
-
-  &__bracket {
-    position: relative;
-    height: 56px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    border: $border-md solid $border-color;
-    border-radius: $radius-sm;
-    color: $text-color;
-
-    // Last bracket alone on its row takes the full width
-    &:last-child { grid-column: 1 / -1; }
-
-    &--on {
-      background: var(--tone);
-      border-color: var(--tone);
-      color: $white;
-    }
-  }
-
-  &__bracket-check {
-    position: absolute;
-    top: $padding-xxs;
-    right: $padding-xxs;
-  }
-
-  &__bracket-label {
-    @include title-md;
-    line-height: 1;
-  }
-
-  &__bracket-pts {
-    @include text-xxs;
-    opacity: 0.75;
-  }
-
   &__count--off { opacity: 0.4; }
 
   &__start {
@@ -282,9 +210,6 @@ function startGame() {
     &__demo         { min-height: 48px; @include text-sm; }
     &__demo-score   { @include title-xxl; }
     &__demo-route   { @include title-md; }
-    &__bracket      { height: 64px; }
-    &__bracket-label { @include title-xl; }
-    &__bracket-pts  { @include text-xs; }
     &__source       { @include text-sm; }
 
     &__start .settings__source { display: none; }

@@ -76,6 +76,9 @@ const RAW_BADGES = [
   { id: 'checkout_perfect',     label: 'Sans faute',        description: '100% de réussite sur un quiz Checkout (min. 10 questions)', category: 'Checkout' },
   { id: 'checkout_optimal_50',  label: 'Chemin optimal',    description: '50 finishes optimaux au total',                   category: 'Checkout' },
   { id: 'checkout_170',         label: 'Sommet',            description: 'Trouver le checkout du 170 en quiz',              category: 'Checkout' },
+  { id: 'checkout_streak_5',    label: 'En rythme',         description: '5 checkouts d\'affilée en Checkout Streak',        category: 'Checkout' },
+  { id: 'checkout_streak_10',   label: 'Sans trembler',     description: '10 checkouts d\'affilée en Checkout Streak',       category: 'Checkout' },
+  { id: 'checkout_streak_20',   label: 'Métronome',         description: '20 checkouts d\'affilée en Checkout Streak',       category: 'Checkout' },
 
   // ── Tournoi ───────────────────────────────────────────────
   { id: 'tournament_played',    label: 'Participant',       description: 'Terminer un tournoi',                            category: 'Tournoi' },
@@ -122,6 +125,7 @@ const MARKS = {
 
   checkout_sessions_10: '10', checkout_sessions_50: '50',
   checkout_perfect: '100%', checkout_optimal_50: '50', checkout_170: '170',
+  checkout_streak_5: '×5', checkout_streak_10: '×10', checkout_streak_20: '×20',
 
   tournament_played: 'T', tournament_won: 'W', tournament_won_3: '×3',
 

@@ -260,6 +260,29 @@ create policy "Users manage own checkout_sessions"
 
 
 -- ============================================================
+-- Sessions Checkout Streak (enchaîner un maximum de checkouts d'affilée)
+-- Le détail de chaque checkout est dans settings.results.
+-- ============================================================
+
+create table public.checkout_streak_sessions (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid references auth.users on delete cascade not null,
+  played_at   timestamptz default now(),
+  attempts    int not null,
+  successes   int not null,
+  best_streak int not null default 0,
+  points      int not null default 0,
+  settings    jsonb default '{}'::jsonb
+);
+
+alter table public.checkout_streak_sessions enable row level security;
+
+create policy "Users manage own checkout_streak_sessions"
+  on public.checkout_streak_sessions for all
+  using (auth.uid() = user_id);
+
+
+-- ============================================================
 -- Mode Tournoi (format Bracket) — V2 : hôtes, invitation par code,
 -- flow création (pending) → démarrage (in_progress)
 -- ============================================================

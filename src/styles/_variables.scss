@@ -61,6 +61,7 @@ $mode-checkout-dark: #0E7490; // white text 12–14px on Checkouts (3.7:1 on the
 $mode-online: #BE185D;
 $mode-tactics: #DC2626;
 $mode-tournament: #7C3AED;
+$mode-streak: #0F766E;
 
 // Accent per tone — exposed as --tone by the settings layout
 $tones: (
@@ -71,6 +72,7 @@ $tones: (
   "red": $mode-tactics,
   "online": $mode-online,
   "tournament": $mode-tournament,
+  "teal": $mode-streak,
 );
 
 // Players in multi-player stats (bars, charts), keyed by turn order
