@@ -112,7 +112,7 @@ const scorePercent = computed(() => {
 const inLegDetail = ref(false)
 watch(() => [props.show, props.session?.id], () => { inLegDetail.value = false })
 
-const HEADER_TONES = { score: 'orange', warmup: 'blue', checkout: 'cyan', streak: 'teal', jdc: 'amber' }
+const HEADER_TONES = { score: 'orange', warmup: 'blue', checkout: 'cyan', streak: 'teal', jdc: 'lime' }
 
 // A saved online match carries its context in the session settings
 const headerTone = computed(() => props.mode === 'x01'

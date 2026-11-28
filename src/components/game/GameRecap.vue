@@ -4,7 +4,7 @@ import AppButton from '../AppButton.vue'
 // End-of-game layout shared by the training modes: colored hero with the
 // success rate and totals, then a scrollable list of rows (default slot).
 defineProps({
-  tone: { type: String, default: 'orange', validator: v => ['orange', 'blue', 'cyan', 'teal', 'amber'].includes(v) },
+  tone: { type: String, default: 'orange', validator: v => ['orange', 'blue', 'cyan', 'teal', 'lime'].includes(v) },
   title: { type: String, default: 'Récap de la session' },
   percent: { type: Number, required: true },
   unit: { type: String, default: '%' },
@@ -81,7 +81,7 @@ defineEmits(['primary', 'home'])
     --recap-color: #{$mode-streak};
   }
 
-  &--amber {
+  &--lime {
     --recap-color: #{$mode-jdc};
   }
 

@@ -26,7 +26,7 @@ function startGame() {
 </script>
 
 <template>
-  <SettingsLayout title="JDC Challenge" tone="amber" scroll :principle="PRINCIPLE" :recap="RECAP">
+  <SettingsLayout title="JDC Challenge" tone="lime" scroll :principle="PRINCIPLE" :recap="RECAP">
     <SettingsSection label="Les 3 parties" :hint="`${JDC_TOTAL_DARTS} fléchettes`">
       <JdcPartsList />
     </SettingsSection>
@@ -41,7 +41,7 @@ function startGame() {
     </p>
 
     <template #start>
-      <AppButton size="cta" tone="amber" @click="startGame">Commencer</AppButton>
+      <AppButton size="cta" tone="lime" @click="startGame">Commencer</AppButton>
     </template>
   </SettingsLayout>
 </template>

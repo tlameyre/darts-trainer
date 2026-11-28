@@ -83,7 +83,7 @@ function leave() {
 <template>
   <GameLayout
     title="JDC Challenge"
-    tone="amber"
+    tone="lime"
     :over="gameOver"
     style="--entry-height: 50dvh"
     @exit="leave"

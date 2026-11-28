@@ -54,7 +54,7 @@ const rows = computed(() => props.summary.parts.map((p) => ({
 
 <template>
   <GameRecap
-    tone="amber"
+    tone="lime"
     :percent="summary.totalScore"
     unit="pts"
     :stats="totals"

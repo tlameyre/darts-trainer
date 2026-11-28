@@ -20,6 +20,6 @@ defineProps({
   color: $white;
   white-space: nowrap;
 
-  &__value { color: color-mix(in srgb, var(--tone) 55%, white); }
+  &__value { color: $mode-jdc-light; }
 }
 </style>
