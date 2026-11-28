@@ -467,7 +467,7 @@ function openBadgeLocked() {
   showBadgeDetail.value = true
 }
 
-const buttonTones = ['orange', 'blue', 'green', 'cyan', 'red', 'online', 'tournament', 'black', 'danger', 'inverse', 'muted']
+const buttonTones = ['orange', 'blue', 'green', 'amber', 'red', 'online', 'tournament', 'wine', 'black', 'danger', 'inverse', 'muted']
 const buttonVariants = ['primary', 'secondary', 'ghost', 'surface', 'link']
 const iconButtonVariants = ['bare', 'surface', 'outline', 'translucent', 'filled']
 

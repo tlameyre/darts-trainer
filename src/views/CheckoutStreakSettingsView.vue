@@ -61,20 +61,20 @@ function startGame() {
 </script>
 
 <template>
-  <SettingsLayout title="Checkout Streak" tone="teal" :principle="PRINCIPLE" :recap="recap">
+  <SettingsLayout title="Checkout Streak" tone="wine" :principle="PRINCIPLE" :recap="recap">
     <div class="settings__row">
-      <OptionSelector v-model="settings.limit" class="settings__limit" label="Limite de fléchettes" :options="limitOptions" tone="teal" />
-      <OptionSelector v-model="settings.count" class="settings__count" label="Nombre de checkouts" :options="countOptions" tone="teal" />
+      <OptionSelector v-model="settings.limit" class="settings__limit" label="Limite de fléchettes" :options="limitOptions" tone="wine" />
+      <OptionSelector v-model="settings.count" class="settings__count" label="Nombre de checkouts" :options="countOptions" tone="wine" />
     </div>
 
     <CheckoutBracketTiles v-model="settings.brackets" class="settings__brackets-section" />
 
-    <OptionSelector v-model="settings.order" class="settings__order" label="Ordre" :options="orderOptions" tone="teal" />
+    <OptionSelector v-model="settings.order" class="settings__order" label="Ordre" :options="orderOptions" tone="wine" />
 
     <SettingsSection class="settings__options" label="Options">
       <OptionTile
         v-model="settings.showRoute"
-        tone="teal"
+        tone="wine"
         title="Afficher la route"
         description="La route conseillée s'affiche sous le score. Désactive-la pour t'entraîner à l'aveugle."
       >
@@ -91,7 +91,7 @@ function startGame() {
     </SettingsSection>
 
     <template #start>
-      <AppButton size="cta" icon-end="arrow-right" tone="teal" @click="startGame">Commencer</AppButton>
+      <AppButton size="cta" icon-end="arrow-right" tone="wine" @click="startGame">Commencer</AppButton>
     </template>
   </SettingsLayout>
 </template>

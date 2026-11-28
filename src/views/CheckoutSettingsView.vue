@@ -76,7 +76,7 @@ function startGame() {
 </script>
 
 <template>
-  <SettingsLayout title="Checkouts" tone="cyan" :principle="PRINCIPLE" :recap="recap">
+  <SettingsLayout title="Checkouts" tone="amber" :principle="PRINCIPLE" :recap="recap">
     <template #panel-actions>
       <IconButton variant="bare" light icon="book" label="Consulter les checkouts" @click="router.push({ name: 'checkout-wiki' })" />
     </template>
@@ -84,7 +84,7 @@ function startGame() {
     <SettingsSection class="settings__mode" label="Mode">
       <div class="settings__tiles">
         <OptionTile
-          tone="cyan"
+          tone="amber"
           title="Révision libre"
           description="Parcours les checkouts à ton rythme, la route est affichée"
           :show-badge="false"
@@ -98,7 +98,7 @@ function startGame() {
           </template>
         </OptionTile>
         <OptionTile
-          tone="cyan"
+          tone="amber"
           title="Quiz noté"
           description="Trouve la route de chaque score, points selon la difficulté"
           :show-badge="false"
@@ -116,14 +116,14 @@ function startGame() {
 
     <CheckoutBracketTiles v-model="settings.brackets" class="settings__brackets-section" />
 
-    <OptionSelector v-model="settings.order" class="settings__order" label="Ordre" :options="orderOptions" tone="cyan" />
+    <OptionSelector v-model="settings.order" class="settings__order" label="Ordre" :options="orderOptions" tone="amber" />
 
     <SettingsSection class="settings__count">
       <OptionSelector
         v-model="settings.count"
         label="Nombre de checkouts"
         :options="countOptions"
-        tone="cyan"
+        tone="amber"
         :class="{ 'settings__count--off': settings.variant !== 'quiz' }"
       />
       <span v-if="settings.variant !== 'quiz'" class="settings__hint">Quiz uniquement</span>
@@ -136,7 +136,7 @@ function startGame() {
 
     <template #start>
       <div class="settings__start">
-        <AppButton size="cta" icon-end="arrow-right" tone="cyan" @click="startGame">Commencer</AppButton>
+        <AppButton size="cta" icon-end="arrow-right" tone="amber" @click="startGame">Commencer</AppButton>
         <p class="settings__source">Données : {{ CHECKOUT_DATA_SOURCE }}</p>
       </div>
     </template>

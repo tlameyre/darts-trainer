@@ -8,7 +8,7 @@ const props = defineProps({
   selectable: { type: Boolean, default: false },
   selected: { type: Array, default: null }, // Dart[] shown on the board when selectable
   played: { type: Array, default: null }, // Dart[] actually thrown (quiz) — tags its row
-  tone: { type: String, default: 'cyan', validator: (v) => ['cyan', 'ink'].includes(v) },
+  tone: { type: String, default: 'amber', validator: (v) => ['amber', 'ink'].includes(v) },
 })
 
 const emit = defineEmits(['select'])

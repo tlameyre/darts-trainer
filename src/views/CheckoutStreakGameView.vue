@@ -88,7 +88,7 @@ onUnmounted(() => cleanup())
   <GameLayout
     v-if="gameOver"
     title="Fin de session"
-    tone="teal"
+    tone="wine"
     over
     @exit="backToSettings"
   >
@@ -111,7 +111,7 @@ onUnmounted(() => cleanup())
     v-else
     class="streak-game"
     title="Checkout Streak"
-    tone="teal"
+    tone="wine"
     :feedback="feedback"
     style="--entry-height: 52dvh"
     @exit="backToSettings"

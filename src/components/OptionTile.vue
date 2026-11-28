@@ -5,7 +5,7 @@ defineProps({
   description: String,
   // Radio-like tiles (one choice among several) don't need the on/off badge
   showBadge: { type: Boolean, default: true },
-  tone: { type: String, default: 'orange', validator: v => ['orange', 'green', 'cyan', 'tournament', 'teal'].includes(v) },
+  tone: { type: String, default: 'orange', validator: v => ['orange', 'green', 'amber', 'tournament', 'wine'].includes(v) },
 })
 
 defineEmits(['update:modelValue'])
@@ -74,9 +74,9 @@ defineEmits(['update:modelValue'])
 
   &--orange { --tone: #{$orange}; }
   &--green { --tone: #{$accent}; }
-  &--cyan { --tone: #{$mode-checkout}; }
+  &--amber { --tone: #{$mode-checkout}; }
   &--tournament { --tone: #{$mode-tournament}; }
-  &--teal { --tone: #{$mode-streak}; }
+  &--wine { --tone: #{$mode-streak}; }
 
   &--on {
     background: var(--tone);

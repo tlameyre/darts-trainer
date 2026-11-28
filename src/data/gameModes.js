@@ -33,8 +33,8 @@ export const GAME_MODES = [
   {
     id: "checkout",
     label: "Checkouts",
-    color: "#0891B2",
-    ink: "#0E7490",
+    color: "#B45309",
+    ink: "#B45309",
     icon: "checkout",
     settingsRoute: "checkout-settings",
     description: "Trouve la route de chaque score, en révision ou en quiz.",
@@ -44,8 +44,8 @@ export const GAME_MODES = [
   {
     id: "checkout-streak",
     label: "Série",
-    color: "#0F766E",
-    ink: "#0F766E",
+    color: "#9F1239",
+    ink: "#9F1239",
     icon: "dart",
     settingsRoute: "streak-settings",
     description: "Enchaîne un maximum de checkouts d'affilée.",

@@ -34,7 +34,7 @@ const stats = computed(() => [
 
 <template>
   <GameRecap
-    tone="teal"
+    tone="wine"
     title="Meilleure série"
     :percent="sessionStats.bestStreak"
     unit=""

@@ -5,7 +5,7 @@ import { BOARD_SIZE, bandPath, bandCenter } from '../../data/dartboardSectors.js
 
 const props = defineProps({
   route: { type: Array, default: () => [] }, // Dart[] { type, sector, pts, label }
-  tone: { type: String, default: 'cyan', validator: (v) => ['cyan', 'ink'].includes(v) },
+  tone: { type: String, default: 'amber', validator: (v) => ['amber', 'ink'].includes(v) },
 })
 
 // Dart -> aimed band (a single aims at the big outer single)
@@ -100,7 +100,7 @@ const badgeW = (label) => 24 + Math.max(0, label.length - 1) * 6
   stroke-width: 1.1;
 }
 
-// Dashed cyan route over a white halo so it reads on every segment color
+// Dashed route over a white halo so it reads on every segment color
 .board__link {
   fill: none;
   stroke: var(--route-line);

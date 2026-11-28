@@ -58,7 +58,7 @@ const rows = computed(() => props.results.map((r, i) => {
 <template>
   <GameRecap
     v-if="isQuiz && sessionStats"
-    tone="cyan"
+    tone="amber"
     title="Sorties réussies"
     :percent="successRate"
     :badge-value="sessionStats.points"
@@ -115,7 +115,7 @@ const rows = computed(() => props.results.map((r, i) => {
 
   <GameRecap
     v-else
-    tone="cyan"
+    tone="amber"
     title="Checkouts acquis"
     :percent="reviewedCount"
     :unit="reviewTotal ? `/${reviewTotal}` : ''"

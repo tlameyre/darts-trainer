@@ -94,7 +94,7 @@ watch(
     <AppButton v-if="answered" size="cta" tone="black" icon-end="arrow-right" @click="emit('next')">
       {{ isLast ? 'Voir le récap' : 'Question suivante' }}
     </AppButton>
-    <AppButton v-else size="cta" tone="cyan" icon="check" :disabled="!attemptDarts.length" @click="emit('submit')">
+    <AppButton v-else size="cta" tone="amber" icon="check" :disabled="!attemptDarts.length" @click="emit('submit')">
       Valider
     </AppButton>
   </div>
