@@ -68,7 +68,7 @@ function startGame() {
 </script>
 
 <template>
-  <SettingsLayout title="Calcul" back-to="home" :principle="PRINCIPLE" :recap="recap">
+  <SettingsLayout title="Calcul" :principle="PRINCIPLE" :recap="recap">
     <OptionSelector label="Difficulté des volées" :options="difficultyOptions" v-model="settings.difficulty" />
     <OptionSelector label="Nombre de questions" :options="questionOptions" v-model="settings.maxQuestions" />
     <OptionSelector label="Temps par question" :options="timeOptions" v-model="settings.timeLimit" />

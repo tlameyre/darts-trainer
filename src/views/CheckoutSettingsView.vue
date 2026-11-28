@@ -76,7 +76,7 @@ function startGame() {
 </script>
 
 <template>
-  <SettingsLayout title="Checkouts" tone="cyan" back-to="home" :principle="PRINCIPLE" :recap="recap">
+  <SettingsLayout title="Checkouts" tone="cyan" :principle="PRINCIPLE" :recap="recap">
     <template #panel-actions>
       <IconButton variant="bare" light icon="book" label="Consulter les checkouts" @click="router.push({ name: 'checkout-wiki' })" />
     </template>

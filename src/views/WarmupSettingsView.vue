@@ -55,7 +55,7 @@ function startGame() {
 </script>
 
 <template>
-  <SettingsLayout title="Échauffement" tone="blue" back-to="home" scroll :principle="PRINCIPLE" :recap="recap">
+  <SettingsLayout title="Échauffement" tone="blue" scroll :principle="PRINCIPLE" :recap="recap">
     <SettingsSection>
       <OptionSelector label="Durée de la session" tone="blue" :options="durationOptions" v-model="settings.duration" />
       <CustomValueInput v-model="customMinutes" :show="isCustomDuration" :max="120" unit="min" />
