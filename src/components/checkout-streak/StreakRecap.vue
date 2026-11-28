@@ -72,7 +72,12 @@ const stats = computed(() => [
           <span class="streak-recap__darts-used">{{ r.dartsUsed }} fl.</span>
         </span>
         <span class="streak-recap__darts">
-          <DartPill v-for="(d, j) in r.darts.filter(x => x.type !== 'miss')" :key="j" :dart="d" size="sm" :tone="r.success ? 'neutral' : 'light'" />
+          <template v-for="(d, j) in r.darts" :key="j">
+            <span v-if="d.type === 'miss'" class="streak-recap__miss" aria-label="Manqué">
+              <AppIcon name="close" :width="12" :height="12" />
+            </span>
+            <DartPill v-else :dart="d" size="sm" :tone="r.success ? 'neutral' : 'light'" />
+          </template>
         </span>
       </span>
       <span class="streak-recap__points">{{ r.points ? `+${r.points}` : 0 }}</span>
@@ -186,6 +191,16 @@ const stats = computed(() => [
     flex-wrap: wrap;
     align-items: center;
     gap: $gap-xxs;
+  }
+
+  // A missed dart is only a cross, a hit shows its zone
+  &__miss {
+    display: flex;
+    align-items: center;
+    padding: 2px $padding-xs;
+    border-radius: $radius-sm;
+    background: $white;
+    color: $muted;
   }
 
   &__points {
