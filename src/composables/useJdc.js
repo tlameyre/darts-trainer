@@ -94,10 +94,12 @@ export function useJdc() {
     return step.kind === "shanghai" ? shanghaiTypes(dartsOfStep(index), step.number) : null;
   }
 
-  // Darts shown in the pad slots: the current volley, or the last three doubles
+  // Darts shown in the pad slots: the current volley, or the doubles of the current group of
+  // three (the slots empty again once three doubles are thrown)
   function padDartsAt(index) {
     if (JDC_STEPS[index].kind === "shanghai") return dartsOfStep(index);
-    return darts.value.filter((d) => JDC_STEPS[d.step].part === JDC_STEPS[index].part && d.step <= index).slice(-3);
+    const partDarts = darts.value.filter((d) => JDC_STEPS[d.step].part === JDC_STEPS[index].part && d.step <= index);
+    return partDarts.slice(partDarts.length - (partDarts.length % 3));
   }
 
   // Steps finished before `index` in the same part, newest first
