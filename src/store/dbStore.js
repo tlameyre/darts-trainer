@@ -250,6 +250,74 @@ export const useDbStore = defineStore('db', () => {
     if (error) console.error('[dbStore] deleteCheckoutSession:', error.message)
   }
 
+  /**
+   * SQL à exécuter dans Supabase pour créer la table checkout_streak_sessions :
+   *
+   * CREATE TABLE public.checkout_streak_sessions (
+   *   id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+   *   user_id     uuid REFERENCES auth.users ON DELETE CASCADE NOT NULL,
+   *   played_at   timestamptz DEFAULT now(),
+   *   attempts    int NOT NULL,
+   *   successes   int NOT NULL,
+   *   best_streak int NOT NULL DEFAULT 0,
+   *   points      int NOT NULL DEFAULT 0,
+   *   settings    jsonb DEFAULT '{}'::jsonb
+   * );
+   * ALTER TABLE public.checkout_streak_sessions ENABLE ROW LEVEL SECURITY;
+   * CREATE POLICY "Users manage own checkout_streak_sessions"
+   *   ON public.checkout_streak_sessions FOR ALL USING (auth.uid() = user_id);
+   */
+  async function saveCheckoutStreakSession({ attempts, successes, bestStreak, points, settings }) {
+    const user = getUser()
+    if (!user) return null
+    const { data, error } = await supabase.from('checkout_streak_sessions').insert({
+      user_id:     user.id,
+      attempts,
+      successes,
+      best_streak: bestStreak,
+      points,
+      settings,
+    }).select().single()
+    if (error) {
+      console.error('[dbStore] saveCheckoutStreakSession:', error.message)
+      return null
+    }
+    return data
+  }
+
+  async function fetchCheckoutStreakSessions(limit = 20) {
+    const user = getUser()
+    if (!user) return []
+    const { data, error } = await supabase
+      .from('checkout_streak_sessions')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('played_at', { ascending: false })
+      .limit(limit)
+    if (error) return []
+    return data
+  }
+
+  async function fetchBestCheckoutStreak() {
+    const user = getUser()
+    if (!user) return 0
+    const { data, error } = await supabase
+      .from('checkout_streak_sessions')
+      .select('best_streak')
+      .eq('user_id', user.id)
+      .order('best_streak', { ascending: false })
+      .limit(1)
+    if (error) return 0
+    return data[0]?.best_streak ?? 0
+  }
+
+  async function deleteCheckoutStreakSession(id) {
+    const user = getUser()
+    if (!user) return
+    const { error } = await supabase.from('checkout_streak_sessions').delete().eq('id', id).eq('user_id', user.id)
+    if (error) console.error('[dbStore] deleteCheckoutStreakSession:', error.message)
+  }
+
   async function fetchGameSessions(limit = 20) {
     const user = getUser()
     if (!user) return []
@@ -296,13 +364,14 @@ export const useDbStore = defineStore('db', () => {
     if (!user) return null
 
     const [
-      { data: gameSessions }, { data: warmupSessions }, { data: x01Sessions }, { data: checkoutSessions },
+      { data: gameSessions }, { data: warmupSessions }, { data: x01Sessions }, { data: checkoutSessions }, { data: streakSessions },
       { data: participations },
     ] = await Promise.all([
       supabase.from('game_sessions').select('id, played_at, best_streak, correct_count, total_questions').eq('user_id', user.id),
       supabase.from('warmup_sessions').select('played_at, total_darts, accuracy').eq('user_id', user.id),
       supabase.from('x01_sessions').select('played_at, start_score, total_darts, avg_volley, highest_finish, min_darts, settings').eq('user_id', user.id),
       supabase.from('checkout_sessions').select('played_at, questions, correct_count, optimal_count, settings').eq('user_id', user.id),
+      supabase.from('checkout_streak_sessions').select('played_at, best_streak, successes, settings').eq('user_id', user.id),
       supabase.from('tournament_participants').select('id, tournament_id').eq('user_id', user.id),
     ])
 
@@ -320,7 +389,8 @@ export const useDbStore = defineStore('db', () => {
     const x01SessionsCount      = x01Sessions?.length ?? 0
     const gameSessionsCount     = gameSessions?.length ?? 0
     const checkoutSessionsCount = checkoutSessions?.length ?? 0
-    const totalSessions         = warmupSessionsCount + x01SessionsCount + gameSessionsCount + checkoutSessionsCount
+    const checkoutStreakSessionsCount = streakSessions?.length ?? 0
+    const totalSessions         = warmupSessionsCount + x01SessionsCount + gameSessionsCount + checkoutSessionsCount + checkoutStreakSessionsCount
 
     const warmupDarts   = warmupSessions?.reduce((s, r) => s + r.total_darts, 0) ?? 0
     const x01Darts      = x01Sessions?.reduce((s, r) => s + (r.total_darts ?? 0), 0) ?? 0
@@ -360,8 +430,16 @@ export const useDbStore = defineStore('db', () => {
     const hasCheckout170       = checkoutSessions?.some(r =>
       r.settings?.results?.some(q => q.score === 170 && q.correct)) ?? false
 
+    // Checkout streak
+    const bestCheckoutStreak = streakSessions?.reduce((best, r) => Math.max(best, r.best_streak ?? 0), 0) ?? 0
+    const checkoutStreakWins = streakSessions?.reduce((sum, r) => sum + (r.successes ?? 0), 0) ?? 0
+    const hasBigStreakCheckout = streakSessions?.some(r =>
+      r.settings?.results?.some(q => q.success && q.score >= 131)) ?? false
+    const hasBlindStreak = streakSessions?.some(r => r.settings?.showRoute === false && r.best_streak >= 5) ?? false
+    const hasPressureStreak = streakSessions?.some(r => r.settings?.limit === 3 && r.best_streak >= 5) ?? false
+
     // Regularity
-    const playedDates = [gameSessions, warmupSessions, x01Sessions, checkoutSessions]
+    const playedDates = [gameSessions, warmupSessions, x01Sessions, checkoutSessions, streakSessions]
       .flatMap(rows => (rows ?? []).map(r => r.played_at))
       .filter(Boolean)
     const bestDaysStreak  = bestDayStreak(playedDates)
@@ -373,7 +451,8 @@ export const useDbStore = defineStore('db', () => {
       totalQuestions, bestGameAccuracy,
       avgAccuracy, bestAccuracy, bestStreak, totalCorrect, avgAccuracy10, avg80eligible,
       x01Wins, bestX01Avg, bestX01Finish, hasNineDarter,
-      checkoutOptimalTotal, hasPerfectCheckout, hasCheckout170,
+      checkoutOptimalTotal, hasPerfectCheckout, hasCheckout170, checkoutStreakSessionsCount, bestCheckoutStreak,
+      checkoutStreakWins, hasBigStreakCheckout, hasBlindStreak, hasPressureStreak,
       bestDaysStreak, maxSessionsWeek,
       tournamentsPlayed, tournamentsWon,
     }
@@ -625,6 +704,7 @@ export const useDbStore = defineStore('db', () => {
       game_sessions:     'score-training',
       warmup_sessions:   'warmup',
       checkout_sessions: 'checkout',
+      checkout_streak_sessions: 'checkout-streak',
       x01_sessions:      'x01',
     }
     const results = await Promise.all(Object.keys(tables).map(table =>
@@ -818,9 +898,9 @@ export const useDbStore = defineStore('db', () => {
   return {
     createOnlineMatch, fetchOnlineMatch, fetchOpenOnlineMatches, updateOnlineMatchStatus,
     fetchOnlineMatchEvents, insertOnlineMatchEvent, startOnlineMatch, reportOnlineTournamentResult, reportLocalTournamentResult, fetchTournamentMatchStats, fetchTournamentPlayerSessions,
-    saveGameSession, saveWarmupSession, saveX01Session, saveTournamentX01Session, saveTacticsSession, saveCheckoutSession,
-    deleteGameSession, deleteWarmupSession, deleteX01Session, deleteTacticsSession, deleteCheckoutSession,
-    fetchGameSessions, fetchWarmupSessions, fetchWarmupSessionsForChart, fetchX01Sessions, fetchTacticsSessions, fetchCheckoutSessions,
+    saveGameSession, saveWarmupSession, saveX01Session, saveTournamentX01Session, saveTacticsSession, saveCheckoutSession, saveCheckoutStreakSession,
+    deleteGameSession, deleteWarmupSession, deleteX01Session, deleteTacticsSession, deleteCheckoutSession, deleteCheckoutStreakSession,
+    fetchGameSessions, fetchWarmupSessions, fetchWarmupSessionsForChart, fetchX01Sessions, fetchTacticsSessions, fetchCheckoutSessions, fetchCheckoutStreakSessions, fetchBestCheckoutStreak,
     fetchProfileStats, fetchGlobalStats,
     createTournamentRecord, createTournamentParticipants, createTournamentMatches,
     updateTournamentMatchPointers, fetchTournaments, fetchActiveTournaments, fetchTournamentDetail, fetchActivity,

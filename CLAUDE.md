@@ -15,10 +15,11 @@
 src/
   components/        # Composants réutilisables (ex: AppButton, AppIcon, AppModal)
     x01/             # Sous-composants spécifiques au jeu X01
+    checkout-streak/ # Sous-composants du mode Checkout Streak (panneau, fléchettes, récap)
     badges/          # Sous-composants spécifiques aux badges
   views/             # Pages entières, une par route
   store/             # État global : authStore.js, dbStore.js, badgeStore.js, gameStore.js
-  composables/       # Logique réutilisable : useX01.js, useWarmup.js, useDarts.js
+  composables/       # Logique réutilisable : useX01.js, useWarmup.js, useDarts.js, useCheckoutStreak.js
   data/              # Données statiques : badges.js, gameModes.js
   lib/               # Clients externes : supabase.js
   utils/             # Fonctions pures partagées : formatDuration.js

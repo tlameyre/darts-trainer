@@ -38,6 +38,7 @@ import { generateBracket, resolveMatches } from '../composables/useTournamentBra
 import { generateLeagueSchedule, computeStandings } from '../composables/useChampionship.js'
 import { useGameStore } from '../store/gameStore.js'
 import CheckoutRecap from '../components/checkout/CheckoutRecap.vue'
+import StreakRecap from '../components/checkout-streak/StreakRecap.vue'
 import { getCheckout } from '../composables/useCheckouts.js'
 
 const router    = useRouter()
@@ -63,6 +64,7 @@ const mockHomeSessions = {
   x01: [{ id: 'mock-x01', played_at: daysAgo(1), legs_played: 3, avg_volley: 48.6 }],
   warmup: [{ id: 'mock-warmup', played_at: daysAgo(1), zone: 'D16+T20', accuracy: 64, duration_s: 480 }],
   checkout: [{ id: 'mock-checkout', played_at: daysAgo(4), questions: 20, correct_count: 14 }],
+  streak: [{ id: 'mock-streak', played_at: daysAgo(2), attempts: 18, successes: 12, best_streak: 7 }],
 }
 
 // --- Preview FriendsView ---
@@ -269,6 +271,29 @@ function openMockCheckoutGame(variant = 'review') {
   }
   router.push({ name: 'checkout-game' })
 }
+
+function openMockStreakGame(showRoute = true) {
+  gameStore.gameSettings = {
+    mode: 'checkout-streak',
+    limit: 9,
+    brackets: [[41, 60], [61, 80], [81, 90]],
+    order: 'random',
+    count: Infinity,
+    showRoute,
+  }
+  router.push({ name: 'streak-game' })
+}
+
+// --- Preview StreakRecap (fin de session Checkout Streak, résultats fictifs) ---
+const streakRecapPreview = ref(false)
+const mockStreakDart = (type, sector, pts, label) => ({ type, sector, pts, label })
+const mockStreakResults = [
+  { score: 64, success: true, dartsUsed: 2, points: 3, darts: [mockStreakDart('triple', 16, 48, 'T16'), mockStreakDart('double', 8, 16, 'D8')] },
+  { score: 81, success: true, dartsUsed: 2, points: 4, darts: [mockStreakDart('triple', 19, 57, 'T19'), mockStreakDart('double', 12, 24, 'D12')] },
+  { score: 58, success: false, dartsUsed: 9, points: 0, darts: [mockStreakDart('single', 18, 18, '18'), mockStreakDart('single', 18, 18, '18'), mockStreakDart('miss', null, 0, 'Miss')] },
+  { score: 72, success: true, dartsUsed: 6, points: 3, darts: [mockStreakDart('triple', 16, 48, 'T16'), mockStreakDart('double', 12, 24, 'D12')] },
+]
+const mockStreakStats = { attempts: 4, successes: 3, bestStreak: 2, points: 10 }
 
 // --- Preview CheckoutRecap (fin de quiz / révision, résultats fictifs) ---
 const checkoutRecapPreview = ref(null) // null | 'quiz' | 'review'
@@ -492,6 +517,29 @@ const mockProfileData = {
           <h3 class="dev__group-title">Réglages</h3>
           <div class="dev__buttons">
             <button class="dev__btn" @click="go('warmup-settings')">Réglages Warmup</button>
+          </div>
+        </div>
+    </section>
+
+    <section class="dev__section">
+      <h2 class="dev__section-title">Checkout Streak</h2>
+        <div class="dev__group">
+          <h3 class="dev__group-title">Réglages</h3>
+          <div class="dev__buttons">
+            <button class="dev__btn" @click="go('streak-settings')">Réglages Checkout Streak</button>
+          </div>
+        </div>
+        <div class="dev__group">
+          <h3 class="dev__group-title">En jeu</h3>
+          <div class="dev__buttons">
+            <button class="dev__btn" @click="openMockStreakGame(true)">Route affichée</button>
+            <button class="dev__btn" @click="openMockStreakGame(false)">Sans route</button>
+          </div>
+        </div>
+        <div class="dev__group">
+          <h3 class="dev__group-title">Fin</h3>
+          <div class="dev__buttons">
+            <button class="dev__btn" @click="streakRecapPreview = true">Récap de session</button>
           </div>
         </div>
     </section>
@@ -782,6 +830,18 @@ const mockProfileData = {
         @home="checkoutRecapPreview = null"
       />
       <button class="dev__close-preview" @click="checkoutRecapPreview = null">✕ Fermer</button>
+    </div>
+
+    <!-- StreakRecap plein écran -->
+    <div v-if="streakRecapPreview" class="dev__fullscreen-preview dev__co-recap">
+      <StreakRecap
+        :session-stats="mockStreakStats"
+        :results="mockStreakResults"
+        :record="12"
+        @restart="streakRecapPreview = false"
+        @home="streakRecapPreview = false"
+      />
+      <button class="dev__close-preview" @click="streakRecapPreview = false">✕ Fermer</button>
     </div>
 
     <!-- SvgDartboard plein écran -->
