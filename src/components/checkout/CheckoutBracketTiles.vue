@@ -80,6 +80,10 @@ function toggle(label) {
   }
 }
 
+@media (hover: hover) {
+  .brackets__tile:not(.brackets__tile--on):hover { border-color: $text-color; }
+}
+
 @media (min-width: $bp-laptop) {
   .brackets {
     &__tile { height: 64px; }
