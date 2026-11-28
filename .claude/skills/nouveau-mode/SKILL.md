@@ -35,24 +35,25 @@ Artefact Design « Darts Trainer — Écrans » (retrouve-le avec `Artifact` act
 ## Phase 3 : implémentation (après validation des maquettes)
 1. Reprends exactement la structure des maquettes validées et le code des modes existants. Ne recrée aucun composant qui existe déjà : étends-le (prop, variante, tone) si nécessaire.
 2. Respecte `CLAUDE.md` : Vue 3 `<script setup>`, Pinia en setup syntax, SCSS uniquement via variables et mixins de typographie, BEM, `AppButton` / `IconButton` / `AppIcon`, imports relatifs, requêtes Supabase dans `dbStore.js`, aucun code mort.
-3. Ajoute le token de couleur de mode, l'entrée dans `gameModes.js`, les routes (`hideNav`), et toutes les intégrations des modes comparables (stats, accueil, activité, badges de sessions, profil).
-4. Nouvelle table : ajoute le SQL dans `supabase_schema.sql` avec RLS sur `auth.uid()` et donne à l'utilisateur le SQL à exécuter.
-5. Référence chaque nouvelle vue dans `src/views/DevView.vue` (lien, aperçu plein écran avec données fictives, bouton « Fermer » `dev__close-preview`).
-6. Écris la logique de calcul dans un composable avec tests unitaires si un runner existe.
+3. Ajoute le token de couleur de mode (`$mode-xxx`) **et** une entrée dans la map `$tones` de `_variables.scss`. Ajoute ensuite le ton aux validateurs et styles d'`AppHeader`, `AppButton` (validateur) et `GameRecap`, et d'`OptionSelector` si le mode a un sélecteur. Ajoute l'entrée dans `gameModes.js`, les routes (`hideNav`) et toutes les intégrations des modes comparables : `statsModes.js`, onglet Stats, `StatsSessionDetail`, `recentResults.js`, `HomeView` (chargement, `activityModes`, `mockSessions`), `fetchProfileStats` et `fetchActivity` dans `dbStore.js`. Les badges de nombre de sessions passent par `badgeStore.checkSessionBadges`.
+4. N'invente pas d'icône : n'utilise que celles de `AppIconDefs.vue`. Si la maquette en demande une qui n'existe pas, signale-le à l'utilisateur.
+5. Nouvelle table : ajoute le SQL dans `supabase_schema.sql` avec RLS sur `auth.uid()`. Pour l'appliquer, essaie le serveur MCP Supabase (`list_projects`, vérifie que le projet correspond à `VITE_SUPABASE_URL` du `.env` et que la table n'existe pas avec `list_tables`, puis `apply_migration`). S'il n'est pas disponible, donne le SQL à l'utilisateur.
+6. Référence chaque nouvelle vue dans `src/views/DevView.vue` (lien, aperçu plein écran avec données fictives, bouton « Fermer » `dev__close-preview`).
+7. Écris les règles et barèmes dans `src/data/<mode>.js` et la logique dans un composable `src/composables/use<Mode>.js`. Il n'y a pas de runner de tests : vérifie le calcul avec un script Node jetable (hors repo) qui importe le composable, avec les cas du plan et les bornes.
 
 ## Phase 4 : vérification
 1. Build et lint, sans import ni variable inutilisés.
-2. Parcours le mode complet sur `/dev`, mobile et desktop, et compare chaque écran à sa maquette.
+2. Compare chaque écran à sa maquette avec le navigateur Playwright préinstallé. Les routes sont protégées : lance `vite` avec une config jetable (hors repo, par exemple dans le scratchpad) qui fusionne `vite.config.js` et neutralise le garde du routeur (`if (to.meta.dev) return;` devient `return;`). Navigue ensuite vers `/dev`, lance la partie via son bouton, joue toute la routine et capture mobile (390 × 844) et desktop (1440 × 900), états intermédiaires compris. Regarde en pleine taille : une planche réduite cache des défauts. Cherche en particulier les lignes d'état qui passent sur deux lignes à 390 px, les blocs qui débordent de leur colonne et les composants partagés qui s'affichent sans style (import manquant). Corrige aussi les défauts préexistants des composants partagés que le mode révèle, et signale-les.
 3. Résume ce qui est fait, ce qui reste à faire côté utilisateur (SQL, déploiement) et les écarts avec les maquettes.
 
 ## Phase 5 : mise à jour des docs
 1. **`CLAUDE.md`** : mets-le à jour s'il a changé quelque chose (nouveau store ou composable, nouvelle règle de layout, nouvelle table, nouveau composant partagé, liste des modes ou des onglets). Ne touche à rien si aucun changement n'est nécessaire.
-2. **Skill `dart-trainer-reglages`** : il vit hors du repo (compte de l'utilisateur). Prépare la mise à jour sous forme de texte prêt à coller :
+2. **Skill `dart-trainer-reglages`** : mets-le à jour toi-même, sans demander (l'utilisateur te l'a délégué). Le fichier est dans `/root/.claude/skills/synced/*/dart-trainer-reglages/SKILL.md`. Ajoute :
    - la couleur du mode dans la table « Couleur de mode » (et le token `$mode-*`) ;
    - la fiche du mode au même format que les autres (principe, sections, valeurs par défaut, options, bouton, desktop) ;
-   - tout nouveau composant ou règle de réglages introduit.
-   Si le fichier du skill est modifiable dans la session, applique la mise à jour ; sinon donne le texte à l'utilisateur et dis-lui qu'il reste à le coller.
-3. **Ce skill (`nouveau-mode`)** : si le déroulé a révélé une étape manquante, un écran de référence plus pertinent ou un piège (par exemple un débordement récurrent), corrige ce fichier.
+   - tout nouveau composant ou règle de réglages introduit, et un point dans la checklist finale si besoin.
+   Cette copie est un cache du compte : dis à l'utilisateur de vérifier que la modification est bien synchronisée avec son compte, et donne-lui le texte ajouté s'il faut le recoller.
+3. **Ce skill (`nouveau-mode`)** : corrige-le toi-même dès que le déroulé a révélé une étape manquante, un écran de référence plus pertinent ou un piège. Applique le changement à la fois dans `.claude/skills/nouveau-mode/SKILL.md` du repo et dans la copie `/root/.claude/skills/synced/*/nouveau-mode/SKILL.md`.
 4. Ne commit, ne push et ne crée de PR que si l'utilisateur le demande.
 
 ## Règles générales
