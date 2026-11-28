@@ -83,3 +83,16 @@ export const JDC_PART_MAX = Object.fromEntries(JDC_PARTS.map((part) => [
     ? part.numbers.reduce((sum, n) => sum + maxShanghaiVolley(n), 0)
     : part.numbers.length * JDC_DOUBLE_POINTS + JDC_BULL_POINTS,
 ]))
+
+// The three figures shown for a part, in the end recap row and the part detail hero
+export const jdcPartFigures = (part) => (part.id === 2
+  ? [
+      { label: 'Fléchettes', value: part.darts },
+      { label: 'Doubles', value: `${part.doublesHit}/${part.doublesThrown}` },
+      { label: 'Bull', value: part.bullHit ? 'Touché' : 'Raté' },
+    ]
+  : [
+      { label: 'Fléchettes', value: part.darts },
+      { label: 'Touchées', value: part.hits },
+      { label: 'Shanghais', value: part.shanghais },
+    ])

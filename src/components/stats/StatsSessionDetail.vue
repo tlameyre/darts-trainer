@@ -110,7 +110,9 @@ const scorePercent = computed(() => {
 
 // The match recap has its own header inside a leg detail
 const inLegDetail = ref(false)
-watch(() => [props.show, props.session?.id], () => { inLegDetail.value = false })
+// JDC part opened from the recap: the header then leads back to the recap
+const jdcPart = ref(null)
+watch(() => [props.show, props.session?.id], () => { inLegDetail.value = false; jdcPart.value = null })
 
 const HEADER_TONES = { score: 'orange', warmup: 'blue', checkout: 'amber', streak: 'wine', jdc: 'lime' }
 
@@ -163,7 +165,12 @@ function formatDate(iso) {
 <template>
   <Transition name="slide-up">
     <div v-if="show && session" class="session-detail" :style="gameColor ? { '--game-color': gameColor } : undefined">
-      <AppHeader v-if="!inLegDetail" :title="formatDate(session.played_at)" :tone="headerTone" @back="$emit('close')">
+      <AppHeader
+        v-if="!inLegDetail"
+        :title="jdcPart ? `Partie ${jdcPart} · détail` : formatDate(session.played_at)"
+        :tone="headerTone"
+        @back="jdcPart ? (jdcPart = null) : $emit('close')"
+      >
         <template #right>
           <IconButton variant="bare" light icon="trash" label="Supprimer la session" @click="$emit('delete', session.id)" />
         </template>
@@ -244,6 +251,7 @@ function formatDate(iso) {
 
       <JdcEndRecap
         v-else-if="mode === 'jdc' && jdcSummary"
+        v-model:part="jdcPart"
         class="session-detail__recap"
         :summary="jdcSummary"
         hide-actions

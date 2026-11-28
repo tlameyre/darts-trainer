@@ -330,18 +330,45 @@ function openMockJdcGame() {
 }
 
 const showJdcRecapPreview = ref(false)
+// Steps of the parts as in the end-of-game mockups (182 / 350 / 214)
+const mockVolley = (number, darts, points, shanghai = false) => ({ number, darts, points, shanghai })
+const MOCK_DOUBLES_HIT = [3, 8, 10, 12, 16, 17, 20]
 const mockJdcSummary = {
   totalScore: 746,
   levelId: 'red',
   parts: [
-    { id: 1, title: 'Shanghai 10 → 15', score: 182, darts: 18, hits: 8, shanghais: 0, doublesHit: 0, doublesThrown: 0, bullHit: false },
-    { id: 2, title: 'Doubles 1 → 20 + bull', score: 350, darts: 21, hits: 7, shanghais: 0, doublesHit: 7, doublesThrown: 20, bullHit: false },
-    { id: 3, title: 'Shanghai 15 → 20', score: 214, darts: 18, hits: 5, shanghais: 1, doublesHit: 0, doublesThrown: 0, bullHit: false },
+    {
+      id: 1, title: 'Shanghai 10 → 15', score: 182, darts: 18, hits: 8, shanghais: 0, doublesHit: 0, doublesThrown: 0, bullHit: false,
+      steps: [
+        mockVolley(10, [null, 'T10', 'S10'], 40),
+        mockVolley(11, ['T11', null, null], 33),
+        mockVolley(12, [null, null, 'D12'], 24),
+        mockVolley(13, [null, null, null], 0),
+        mockVolley(14, ['D14', 'S14', 'D14'], 70),
+        mockVolley(15, [null, 'S15', null], 15),
+      ],
+    },
+    {
+      id: 2, title: 'Doubles 1 → 20 + bull', score: 350, darts: 21, hits: 7, shanghais: 0, doublesHit: 7, doublesThrown: 20, bullHit: false,
+      steps: [
+        ...Array.from({ length: 20 }, (_, i) => {
+          const hit = MOCK_DOUBLES_HIT.includes(i + 1)
+          return { number: i + 1, hit, points: hit ? 50 : 0 }
+        }),
+        { number: null, hit: false, points: 0 },
+      ],
+    },
+    {
+      id: 3, title: 'Shanghai 15 → 20', score: 214, darts: 18, hits: 3, shanghais: 1, doublesHit: 0, doublesThrown: 0, bullHit: false,
+      steps: [15, 16, 17, 18, 19, 20].map((n) => (n === 19
+        ? mockVolley(19, ['S19', 'D19', 'T19'], 214, true)
+        : mockVolley(n, [null, null, null], 0))),
+    },
   ],
   shanghais: 1,
   doublesHit: 7,
   doublesThrown: 20,
-  targetHits: 20,
+  targetHits: 18,
   totalDarts: 57,
 }
 

@@ -7,8 +7,9 @@ defineProps({
   // Colors the header, the panel and the answer zone: null while playing, 'ok' / 'ko' once checked
   feedback: { type: String, default: null },
   exitIcon: { type: String, default: 'exit' },
-  // End of the game: the `over` slot replaces the play area and the header reads "Fin de partie"
+  // End of the game: the `over` slot replaces the play area and the header reads `overTitle`
   over: Boolean,
+  overTitle: { type: String, default: 'Fin de partie' },
   // The end screen carries its own header on desktop
   bareOver: Boolean,
   // One full-width area instead of the colored panel + entry split
@@ -25,7 +26,7 @@ defineEmits(['exit'])
     class="game-layout"
     :class="[`game-layout--${tone}`, feedback && `game-layout--${feedback}`, over && bareOver && 'game-layout--bare', plain && 'game-layout--plain', stack && 'game-layout--stack']"
   >
-    <AppHeader class="game-layout__header" :title="over ? 'Fin de partie' : title" :tone="tone" :back-icon="exitIcon" @back="$emit('exit')">
+    <AppHeader class="game-layout__header" :title="over ? overTitle : title" :tone="tone" :back-icon="exitIcon" @back="$emit('exit')">
       <template v-if="!over && $slots['header-right']" #right>
         <slot name="header-right" />
       </template>

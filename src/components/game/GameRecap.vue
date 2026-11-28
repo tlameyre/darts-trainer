@@ -42,7 +42,9 @@ defineEmits(['primary', 'home'])
       </div>
     </section>
 
-    <section v-if="$slots.default || !hideActions" class="game-recap__details">
+    <section v-if="$slots.default || $slots.details || !hideActions" class="game-recap__details">
+      <!-- Free content in place of the list (e.g. a drill-down detail) -->
+      <slot name="details" />
       <div v-if="$slots.default" class="game-recap__list-head">
         <h2 class="game-recap__list-title">{{ listTitle }}</h2>
         <span class="game-recap__list-count">{{ listCount }}</span>

@@ -1,8 +1,10 @@
 <script setup>
 import { computed } from 'vue'
 import GameRecap from '../game/GameRecap.vue'
+import AppIcon from '../AppIcon.vue'
 import JdcLevelDot from './JdcLevelDot.vue'
-import { JDC_LEVELS, JDC_PART_MAX, jdcNextLevel } from '../../data/jdc.js'
+import JdcPartDetail from './JdcPartDetail.vue'
+import { JDC_LEVELS, JDC_PART_MAX, jdcNextLevel, jdcPartFigures } from '../../data/jdc.js'
 
 const props = defineProps({
   // { totalScore, levelId, parts, shanghais, doublesHit, doublesThrown, targetHits, totalDarts }
@@ -11,6 +13,9 @@ const props = defineProps({
 })
 
 defineEmits(['restart', 'home'])
+
+// Part shown in detail (null = whole recap); a model so the host can retitle its header
+const detailPart = defineModel('part', { type: Number, default: null })
 
 const level = computed(() => JDC_LEVELS.find((l) => l.id === props.summary.levelId))
 const nextLevel = computed(() => jdcNextLevel(props.summary.totalScore))
@@ -38,22 +43,22 @@ const rows = computed(() => props.summary.parts.map((p) => ({
   id: p.id,
   name: p.title,
   score: p.score,
-  stats: p.id === 2
-    ? [
-        { label: 'Fléchettes', value: p.darts },
-        { label: 'Doubles', value: `${p.doublesHit}/${p.doublesThrown}` },
-        { label: 'Bull', value: p.bullHit ? 'Touché' : 'Raté' },
-      ]
-    : [
-        { label: 'Fléchettes', value: p.darts },
-        { label: 'Touchées', value: p.hits },
-        { label: 'Shanghais', value: p.shanghais },
-      ],
+  stats: jdcPartFigures(p),
+  // Sessions saved before the per-target detail was stored have no `steps`
+  hasDetail: !!p.steps?.length,
 })))
 </script>
 
 <template>
+  <JdcPartDetail
+    v-if="detailPart"
+    v-model="detailPart"
+    :parts="summary.parts"
+    @back="detailPart = null"
+  />
+
   <GameRecap
+    v-else
     tone="lime"
     :percent="summary.totalScore"
     unit="pts"
@@ -83,18 +88,26 @@ const rows = computed(() => props.summary.parts.map((p) => ({
       </div>
     </template>
 
-    <li v-for="row in rows" :key="row.id" class="jdc-recap__row">
-      <div class="jdc-recap__row-main">
-        <span class="jdc-recap__chip">{{ row.id }}</span>
-        <span class="jdc-recap__name">{{ row.name }}</span>
-        <span class="jdc-recap__score">{{ row.score }}</span>
-      </div>
-      <div class="jdc-recap__row-stats">
-        <div v-for="s in row.stats" :key="s.label" class="jdc-recap__row-stat">
-          <span class="jdc-recap__row-value">{{ s.value }}</span>
-          <span class="jdc-recap__row-label">{{ s.label }}</span>
+    <li v-for="row in rows" :key="row.id">
+      <component
+        :is="row.hasDetail ? 'button' : 'div'"
+        class="jdc-recap__row"
+        :aria-label="row.hasDetail ? `Voir le détail de la partie ${row.id}` : undefined"
+        @click="row.hasDetail && (detailPart = row.id)"
+      >
+        <div class="jdc-recap__row-main">
+          <span class="jdc-recap__chip">{{ row.id }}</span>
+          <span class="jdc-recap__name">{{ row.name }}</span>
+          <span class="jdc-recap__score">{{ row.score }}</span>
+          <AppIcon v-if="row.hasDetail" class="jdc-recap__chevron" name="angle-down" :width="20" :height="20" />
         </div>
-      </div>
+        <div class="jdc-recap__row-stats">
+          <div v-for="s in row.stats" :key="s.label" class="jdc-recap__row-stat">
+            <span class="jdc-recap__row-value">{{ s.value }}</span>
+            <span class="jdc-recap__row-label">{{ s.label }}</span>
+          </div>
+        </div>
+      </component>
     </li>
   </GameRecap>
 </template>
@@ -151,12 +164,20 @@ const rows = computed(() => props.summary.parts.map((p) => ({
   }
 
   &__row {
+    width: 100%;
     display: flex;
     flex-direction: column;
     gap: $gap-xs;
     padding: $padding-xs $padding-sm;
     border-radius: $radius-sm;
     background: $surface;
+    color: $text-color;
+    text-align: left;
+  }
+
+  &__chevron {
+    flex-shrink: 0;
+    transform: rotate(-90deg);
   }
 
   &__row-main {

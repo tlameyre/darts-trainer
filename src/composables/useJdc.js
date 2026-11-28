@@ -14,6 +14,10 @@ import {
 
 const MISS = { type: "miss", sector: null, pts: 0, label: "Miss" };
 const RECENT_COUNT = 5;
+const RING_LETTERS = { single: "S", double: "D", triple: "T" };
+
+// "T10" for a dart on the volley number, null for any other dart
+const dartCode = (d) => (d.hit ? `${RING_LETTERS[d.type]}${d.sector}` : null);
 
 export function useJdc() {
   // Every dart thrown, in order: { type, sector, pts, label, step, hit, points }
@@ -52,6 +56,10 @@ export function useJdc() {
       doublesHit: results.filter((r) => r.step.kind === "doubles" && r.points > 0).length,
       doublesThrown: results.filter((r) => r.step.kind === "doubles" && r.done).length,
       bullHit: results.some((r) => r.step.kind === "bull" && r.points > 0),
+      // Compact per-target detail, saved with the session for the part detail screen
+      steps: results.map((r) => (r.step.kind === "shanghai"
+        ? { number: r.step.number, darts: r.darts.map(dartCode), points: r.points, shanghai: r.shanghai }
+        : { number: r.step.number, hit: r.points > 0, points: r.points })),
     };
   }));
 

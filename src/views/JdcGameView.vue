@@ -29,6 +29,8 @@ const {
 } = useJdc()
 
 const newBadges = ref([])
+// Part opened from the end recap: the header then leads back to the recap
+const detailPart = ref(null)
 const showQuit  = ref(false)
 
 watch(gameOver, async (val) => {
@@ -85,8 +87,10 @@ function leave() {
     title="JDC Challenge"
     tone="lime"
     :over="gameOver"
+    :over-title="detailPart ? `Partie ${detailPart} · détail` : 'Fin de partie'"
+    :exit-icon="detailPart ? 'arrow-left' : 'exit'"
     style="--entry-height: 50dvh"
-    @exit="leave"
+    @exit="detailPart ? (detailPart = null) : leave()"
   >
     <template #header-right>
       <GameHeaderButton icon="gear" label="Menu de la partie" @click="showQuit = true" />
@@ -124,6 +128,7 @@ function leave() {
 
     <template #over>
       <JdcEndRecap
+        v-model:part="detailPart"
         :summary="summary"
         @restart="leave"
         @home="router.push({ name: 'home' })"
