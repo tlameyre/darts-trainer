@@ -87,7 +87,7 @@ const playedToday = computed(() => week.value.some((day) => day.isToday && Objec
             <HomeCta
               title="Jouer" description="Affronte tes amis ou un DartBot."
               icon="dartboard" :color="playColor"
-              @select="router.push({ name: 'play', query: { filter: 'multi' } })"
+              @select="router.push({ name: 'play', query: { filter: '' } })"
             />
             <HomeCta
               title="S'entraîner" description="Calcul, échauffement, checkouts."
