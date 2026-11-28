@@ -4,7 +4,7 @@ import AppIcon from './AppIcon.vue'
 defineProps({
   title: { type: String, default: 'DARTS TRAINER' },
   backIcon: { type: String, default: 'arrow-left' },
-  tone: { type: String, default: 'orange', validator: v => ['orange', 'blue', 'green', 'cyan', 'red', 'ink', 'online', 'tournament', 'teal'].includes(v) },
+  tone: { type: String, default: 'orange', validator: v => ['orange', 'blue', 'green', 'cyan', 'red', 'ink', 'online', 'tournament', 'teal', 'amber'].includes(v) },
 })
 
 defineEmits(['back'])
@@ -66,6 +66,10 @@ defineEmits(['back'])
 
   &--teal {
     background: $mode-streak;
+  }
+
+  &--amber {
+    background: $mode-jdc;
   }
 
   &__back {

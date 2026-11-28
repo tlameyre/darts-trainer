@@ -53,6 +53,17 @@ export const GAME_MODES = [
     group: "train",
   },
   {
+    id: "jdc",
+    label: "JDC Challenge",
+    color: "#A16207",
+    ink: "#854D0E",
+    icon: "dartboard",
+    settingsRoute: "jdc-settings",
+    description: "Deux Shanghai et un tour de doubles, pour te situer du blanc au noir.",
+    players: ["solo"],
+    group: "train",
+  },
+  {
     id: "x01",
     label: "501",
     color: "#047857",

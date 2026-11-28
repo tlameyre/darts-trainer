@@ -318,6 +318,51 @@ export const useDbStore = defineStore('db', () => {
     if (error) console.error('[dbStore] deleteCheckoutStreakSession:', error.message)
   }
 
+  /**
+   * SQL à exécuter dans Supabase pour créer la table jdc_sessions (voir supabase_schema.sql).
+   * `settings.parts` garde le détail de chaque partie pour le récap d'une session sauvegardée.
+   */
+  async function saveJdcSession({ totalScore, levelId, parts, shanghais, doublesHit, targetHits, totalDarts, durationS }) {
+    const user = getUser()
+    if (!user) return null
+    const { data, error } = await supabase.from('jdc_sessions').insert({
+      user_id:     user.id,
+      total_score: totalScore,
+      level:       levelId,
+      shanghais,
+      doubles_hit: doublesHit,
+      target_hits: targetHits,
+      total_darts: totalDarts,
+      duration_s:  durationS,
+      settings:    { parts },
+    }).select().single()
+    if (error) {
+      console.error('[dbStore] saveJdcSession:', error.message)
+      return null
+    }
+    return data
+  }
+
+  async function fetchJdcSessions(limit = 20) {
+    const user = getUser()
+    if (!user) return []
+    const { data, error } = await supabase
+      .from('jdc_sessions')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('played_at', { ascending: false })
+      .limit(limit)
+    if (error) return []
+    return data
+  }
+
+  async function deleteJdcSession(id) {
+    const user = getUser()
+    if (!user) return
+    const { error } = await supabase.from('jdc_sessions').delete().eq('id', id).eq('user_id', user.id)
+    if (error) console.error('[dbStore] deleteJdcSession:', error.message)
+  }
+
   async function fetchGameSessions(limit = 20) {
     const user = getUser()
     if (!user) return []
@@ -364,7 +409,7 @@ export const useDbStore = defineStore('db', () => {
     if (!user) return null
 
     const [
-      { data: gameSessions }, { data: warmupSessions }, { data: x01Sessions }, { data: checkoutSessions }, { data: streakSessions },
+      { data: gameSessions }, { data: warmupSessions }, { data: x01Sessions }, { data: checkoutSessions }, { data: streakSessions }, { data: jdcSessions },
       { data: participations },
     ] = await Promise.all([
       supabase.from('game_sessions').select('id, played_at, best_streak, correct_count, total_questions').eq('user_id', user.id),
@@ -372,6 +417,7 @@ export const useDbStore = defineStore('db', () => {
       supabase.from('x01_sessions').select('played_at, start_score, total_darts, avg_volley, highest_finish, min_darts, settings').eq('user_id', user.id),
       supabase.from('checkout_sessions').select('played_at, questions, correct_count, optimal_count, settings').eq('user_id', user.id),
       supabase.from('checkout_streak_sessions').select('played_at, best_streak, successes, settings').eq('user_id', user.id),
+      supabase.from('jdc_sessions').select('played_at, total_darts').eq('user_id', user.id),
       supabase.from('tournament_participants').select('id, tournament_id').eq('user_id', user.id),
     ])
 
@@ -390,11 +436,13 @@ export const useDbStore = defineStore('db', () => {
     const gameSessionsCount     = gameSessions?.length ?? 0
     const checkoutSessionsCount = checkoutSessions?.length ?? 0
     const checkoutStreakSessionsCount = streakSessions?.length ?? 0
-    const totalSessions         = warmupSessionsCount + x01SessionsCount + gameSessionsCount + checkoutSessionsCount + checkoutStreakSessionsCount
+    const jdcSessionsCount      = jdcSessions?.length ?? 0
+    const totalSessions         = warmupSessionsCount + x01SessionsCount + gameSessionsCount + checkoutSessionsCount + checkoutStreakSessionsCount + jdcSessionsCount
 
     const warmupDarts   = warmupSessions?.reduce((s, r) => s + r.total_darts, 0) ?? 0
     const x01Darts      = x01Sessions?.reduce((s, r) => s + (r.total_darts ?? 0), 0) ?? 0
-    const totalDarts    = warmupDarts + x01Darts
+    const jdcDarts      = jdcSessions?.reduce((s, r) => s + (r.total_darts ?? 0), 0) ?? 0
+    const totalDarts    = warmupDarts + x01Darts + jdcDarts
 
     const avgAccuracy   = warmupSessions?.length
       ? Math.round(warmupSessions.reduce((s, r) => s + Number(r.accuracy), 0) / warmupSessions.length)
@@ -439,15 +487,15 @@ export const useDbStore = defineStore('db', () => {
     const hasPressureStreak = streakSessions?.some(r => r.settings?.limit === 3 && r.best_streak >= 5) ?? false
 
     // Regularity
-    const playedDates = [gameSessions, warmupSessions, x01Sessions, checkoutSessions, streakSessions]
+    const playedDates = [gameSessions, warmupSessions, x01Sessions, checkoutSessions, streakSessions, jdcSessions]
       .flatMap(rows => (rows ?? []).map(r => r.played_at))
       .filter(Boolean)
     const bestDaysStreak  = bestDayStreak(playedDates)
     const maxSessionsWeek = maxSessionsInWindow(playedDates, 7)
 
     return {
-      totalSessions, warmupSessionsCount, x01SessionsCount, gameSessionsCount, checkoutSessionsCount,
-      totalDarts, warmupDarts, x01Darts,
+      totalSessions, warmupSessionsCount, x01SessionsCount, gameSessionsCount, checkoutSessionsCount, jdcSessionsCount,
+      totalDarts, warmupDarts, x01Darts, jdcDarts,
       totalQuestions, bestGameAccuracy,
       avgAccuracy, bestAccuracy, bestStreak, totalCorrect, avgAccuracy10, avg80eligible,
       x01Wins, bestX01Avg, bestX01Finish, hasNineDarter,
@@ -705,6 +753,7 @@ export const useDbStore = defineStore('db', () => {
       warmup_sessions:   'warmup',
       checkout_sessions: 'checkout',
       checkout_streak_sessions: 'checkout-streak',
+      jdc_sessions:      'jdc',
       x01_sessions:      'x01',
     }
     const results = await Promise.all(Object.keys(tables).map(table =>
@@ -898,9 +947,9 @@ export const useDbStore = defineStore('db', () => {
   return {
     createOnlineMatch, fetchOnlineMatch, fetchOpenOnlineMatches, updateOnlineMatchStatus,
     fetchOnlineMatchEvents, insertOnlineMatchEvent, startOnlineMatch, reportOnlineTournamentResult, reportLocalTournamentResult, fetchTournamentMatchStats, fetchTournamentPlayerSessions,
-    saveGameSession, saveWarmupSession, saveX01Session, saveTournamentX01Session, saveTacticsSession, saveCheckoutSession, saveCheckoutStreakSession,
-    deleteGameSession, deleteWarmupSession, deleteX01Session, deleteTacticsSession, deleteCheckoutSession, deleteCheckoutStreakSession,
-    fetchGameSessions, fetchWarmupSessions, fetchWarmupSessionsForChart, fetchX01Sessions, fetchTacticsSessions, fetchCheckoutSessions, fetchCheckoutStreakSessions, fetchBestCheckoutStreak,
+    saveGameSession, saveWarmupSession, saveX01Session, saveTournamentX01Session, saveTacticsSession, saveCheckoutSession, saveCheckoutStreakSession, saveJdcSession,
+    deleteGameSession, deleteWarmupSession, deleteX01Session, deleteTacticsSession, deleteCheckoutSession, deleteCheckoutStreakSession, deleteJdcSession,
+    fetchGameSessions, fetchWarmupSessions, fetchWarmupSessionsForChart, fetchX01Sessions, fetchTacticsSessions, fetchCheckoutSessions, fetchCheckoutStreakSessions, fetchBestCheckoutStreak, fetchJdcSessions,
     fetchProfileStats, fetchGlobalStats,
     createTournamentRecord, createTournamentParticipants, createTournamentMatches,
     updateTournamentMatchPointers, fetchTournaments, fetchActiveTournaments, fetchTournamentDetail, fetchActivity,

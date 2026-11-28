@@ -267,9 +267,9 @@ export const useBadgeStore = defineStore('badge', () => {
     return unlockBadges([...toUnlock, ...newStatBadgeIds(unlocked, cumulativeStats)])
   }
 
-  // ── Checks après session Checkout (quiz et Checkout Streak) ──────────────────
+  // ── Checks après session sans badge dédié (Checkouts, Checkout Streak, JDC Challenge) ──
 
-  async function checkCheckoutBadges(cumulativeStats) {
+  async function checkSessionBadges(cumulativeStats) {
     if (!getUser()) return []
 
     const unlocked = await fetchUnlockedIds()
@@ -453,7 +453,7 @@ export const useBadgeStore = defineStore('badge', () => {
 
   return {
     getBadgeProgress,
-    checkGameBadges, checkWarmupBadges, checkX01Badges, checkCheckoutBadges, checkTournamentBadges,
+    checkGameBadges, checkWarmupBadges, checkX01Badges, checkSessionBadges, checkTournamentBadges,
     checkSpecialThrow, checkProfileBadge,
     syncStatBadges, revokeVolumeBadges,
     fetchUserBadges,

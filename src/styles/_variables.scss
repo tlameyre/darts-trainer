@@ -62,6 +62,8 @@ $mode-online: #BE185D;
 $mode-tactics: #DC2626;
 $mode-tournament: #7C3AED;
 $mode-streak: #0F766E;
+$mode-jdc: #A16207;
+$mode-jdc-ink: #854D0E; // readable as text on cream
 
 // Accent per tone — exposed as --tone by the settings layout
 $tones: (
@@ -73,6 +75,7 @@ $tones: (
   "online": $mode-online,
   "tournament": $mode-tournament,
   "teal": $mode-streak,
+  "amber": $mode-jdc,
 );
 
 // Players in multi-player stats (bars, charts), keyed by turn order

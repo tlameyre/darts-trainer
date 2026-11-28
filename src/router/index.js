@@ -9,6 +9,8 @@ import SettingsView from "../views/SettingsView.vue";
 import GameView from "../views/GameView.vue";
 import WarmupSettingsView from "../views/WarmupSettingsView.vue";
 import WarmupGameView from "../views/WarmupGameView.vue";
+import JdcSettingsView from "../views/JdcSettingsView.vue";
+import JdcGameView from "../views/JdcGameView.vue";
 import LoginView from "../views/LoginView.vue";
 import RegisterView from "../views/RegisterView.vue";
 import ProfileView from "../views/ProfileView.vue";
@@ -82,6 +84,18 @@ const routes = [
     path: "/warmup/play",
     name: "warmup-game",
     component: WarmupGameView,
+    meta: { hideNav: true },
+  },
+  {
+    path: "/jdc",
+    name: "jdc-settings",
+    component: JdcSettingsView,
+    meta: { hideNav: true },
+  },
+  {
+    path: "/jdc/play",
+    name: "jdc-game",
+    component: JdcGameView,
     meta: { hideNav: true },
   },
   {
