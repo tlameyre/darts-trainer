@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import OptionSelector from '../components/OptionSelector.vue'
 import OptionTile from '../components/OptionTile.vue'
 import AppButton from '../components/AppButton.vue'
+import AppIcon from '../components/AppIcon.vue'
 import SettingsLayout from '../components/settings/SettingsLayout.vue'
 import SettingsSection from '../components/settings/SettingsSection.vue'
 import CheckoutBracketTiles from '../components/checkout/CheckoutBracketTiles.vue'
@@ -19,6 +20,7 @@ const settings = reactive({
   order: 'random',
   count: Infinity,
   showRoute: true,
+  zen: false,
 })
 
 const limitOptions = [
@@ -45,6 +47,7 @@ const recap = computed(() => [
   orderOptions.find(o => o.value === settings.order).label,
   `${settings.brackets.length} tranche${settings.brackets.length > 1 ? 's' : ''}`,
   Number.isFinite(settings.count) ? `${settings.count} checkouts` : 'Infini',
+  ...(settings.zen ? ['Mode zen'] : []),
 ])
 
 function startGame() {
@@ -55,6 +58,7 @@ function startGame() {
     order: settings.order,
     count: settings.count,
     showRoute: settings.showRoute,
+    zen: settings.zen,
   }
   router.push({ name: 'streak-game' })
 }
@@ -72,22 +76,46 @@ function startGame() {
     <OptionSelector v-model="settings.order" class="settings__order" label="Ordre" :options="orderOptions" tone="wine" />
 
     <SettingsSection class="settings__options" label="Options">
-      <OptionTile
-        v-model="settings.showRoute"
-        tone="wine"
-        title="Afficher la route"
-        description="La route conseillée s'affiche sous le score. Désactive-la pour t'entraîner à l'aveugle."
-      >
-        <template #preview>
-          <span class="settings__demo">
-            <span class="settings__demo-kicker">Ex. ·</span>
-            <span class="settings__demo-score">81</span>→
-            <span class="settings__demo-dart">T19</span>
-            <span class="settings__demo-dart">D12</span>
-            <span class="settings__demo-blank" />
-          </span>
-        </template>
-      </OptionTile>
+      <div class="settings__tiles">
+        <OptionTile
+          v-model="settings.showRoute"
+          tone="wine"
+          title="Afficher la route"
+          description="La route conseillée s'affiche sous le score. Désactive-la pour t'entraîner à l'aveugle."
+        >
+          <template #preview>
+            <span class="settings__demo">
+              <span class="settings__demo-score">81</span>→
+              <span class="settings__demo-dart">T19</span>
+              <span class="settings__demo-dart">D12</span>
+            </span>
+          </template>
+        </OptionTile>
+        <OptionTile
+          v-model="settings.zen"
+          tone="wine"
+          title="Mode zen"
+          description="En cas de bust, seule la fléchette compte pour rien : tu restes au même score et gardes les fléchettes de ta volée."
+        >
+          <template #preview>
+            <span class="settings__demo settings__demo--steps">
+              <span class="settings__demo-state">
+                <span class="settings__demo-score">5</span>
+                <span class="settings__demo-darts" aria-label="3 fléchettes">
+                  <AppIcon v-for="i in 3" :key="i" name="dart" :width="9" :height="9" />
+                </span>
+              </span>
+              →<span class="settings__demo-dart">S20</span>→
+              <span class="settings__demo-state">
+                <span class="settings__demo-score">5</span>
+                <span class="settings__demo-darts" aria-label="2 fléchettes">
+                  <AppIcon v-for="i in 3" :key="i" name="dart" :width="9" :height="9" :class="{ 'settings__demo-thrown': i === 1 }" />
+                </span>
+              </span>
+            </span>
+          </template>
+        </OptionTile>
+      </div>
     </SettingsSection>
 
     <template #start>
@@ -107,6 +135,12 @@ function startGame() {
   &__count { order: 3; }
   &__options { order: 4; }
 
+  &__tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $gap-xs;
+  }
+
   &__demo {
     min-height: 36px;
     display: flex;
@@ -115,32 +149,30 @@ function startGame() {
     gap: $gap-xs;
     padding: 0 $padding-xs;
     @include text-xs;
-  }
 
-  &__demo-kicker {
-    @include text-xxs;
-    font-weight: 600;
-    letter-spacing: $tracking-lg;
-    text-transform: uppercase;
-    opacity: 0.85;
+    // Three steps of the zen example need the room
+    &--steps { gap: $gap-xxs; padding: 0; }
   }
 
   &__demo-score { @include title-xl; }
+
+  // Score with the darts left in the visit, before and after the bust
+  &__demo-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+  }
+
+  &__demo-darts { display: flex; }
+
+  &__demo-thrown { opacity: 0.35; }
 
   &__demo-dart {
     @include title-sm;
     padding: 2px $padding-xxs;
     border-radius: $radius-sm;
     background: $tint-20;
-  }
-
-  &__demo-blank {
-    width: 28px;
-    height: 20px;
-    flex-shrink: 0;
-    border: $border-md dashed currentColor;
-    border-radius: $radius-sm;
-    opacity: 0.6;
   }
 }
 

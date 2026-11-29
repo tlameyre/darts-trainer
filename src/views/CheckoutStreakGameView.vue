@@ -31,6 +31,7 @@ const settings = gameStore.gameSettings ?? {
   order: 'random',
   count: Infinity,
   showRoute: true,
+  zen: false,
 }
 
 // Record before this session: the live record is the max of it and the current best streak
@@ -38,7 +39,7 @@ const bestEver = ref(0)
 dbStore.fetchBestCheckoutStreak().then((best) => { bestEver.value = best })
 
 const {
-  target, remaining, visitDarts, visit, visitsTotal, thrown, dartsLeft, limit, locked,
+  target, remaining, visitDarts, visit, visitsTotal, thrown, dartsLeft, limit, locked, bust,
   streak, record, results, lastResult, gameOver, route, bracket, progress, sessionStats,
   pushDart, undo, endSession, cleanup,
 } = useCheckoutStreak({ ...settings, bestEver })
@@ -58,6 +59,7 @@ watch(gameOver, async (over) => {
       order: settings.order,
       count: Number.isFinite(settings.count) ? settings.count : null,
       showRoute: settings.showRoute,
+      zen: settings.zen,
       results: results.value,
     },
   })
@@ -150,6 +152,7 @@ onUnmounted(() => cleanup())
       :darts="visitDarts"
       force-dart
       scored
+      :bust="bust"
       :locked="locked"
       @dart="pushDart"
       @miss="pushDart(MISS)"

@@ -5,6 +5,7 @@ const DARTS_PER_VISIT = 3;
 // Time left on screen so the player sees the third dart / the verdict before the game moves on
 const VISIT_PAUSE_MS = 600;
 const RESULT_PAUSE_MS = 1600;
+const BUST_PAUSE_MS = 900;
 
 /**
  * État d'une session du mode Checkout Streak : enchaîner un maximum de checkouts d'affilée.
@@ -14,10 +15,11 @@ const RESULT_PAUSE_MS = 1600;
  *   brackets: Array<[number, number]>,  // tranches de checkout retenues
  *   order?: 'progression' | 'random',
  *   count?: number,                     // nombre de checkouts à jouer ou Infinity
+ *   zen?: boolean,                      // bust : seule la fléchette compte pour rien (sinon volée perdue comme en 501)
  *   bestEver?: number | Ref<number>,    // record de série déjà enregistré
  * }} settings
  */
-export function useCheckoutStreak({ limit = 9, brackets, order = "random", count = Infinity, bestEver = 0 }) {
+export function useCheckoutStreak({ limit = 9, brackets, order = "random", count = Infinity, zen = false, bestEver = 0 }) {
   const pools = [...brackets]
     .sort((a, b) => a[0] - b[0])
     .map(([min, max]) => CHECKOUT_SCORES.filter((s) => s >= min && s <= max))
@@ -30,7 +32,7 @@ export function useCheckoutStreak({ limit = 9, brackets, order = "random", count
   const visit = ref(1);
   const thrown = ref(0);
   const bracketIndex = ref(0);
-  const phase = ref("playing"); // 'playing' | 'visit' (pause after a full visit) | 'result'
+  const phase = ref("playing"); // 'playing' | 'visit' (pause after a full visit) | 'bust' | 'result'
   const lastResult = ref(null);
   const gameOver = ref(false);
 
@@ -39,11 +41,14 @@ export function useCheckoutStreak({ limit = 9, brackets, order = "random", count
   const points = ref(0);
   const results = ref([]); // { score, success, darts, dartsUsed, points }
   let targetDarts = [];
+  let visitStart = 0;
+  let bustUndo = null; // state before the bust, while it is on screen
   let timer = null;
 
   const dartsLeft = computed(() => (finiteLimit ? limit - thrown.value : Infinity));
   const visitsTotal = finiteLimit ? limit / DARTS_PER_VISIT : Infinity;
   const locked = computed(() => phase.value !== "playing");
+  const bust = computed(() => phase.value === "bust");
   const record = computed(() => Math.max(toValue(bestEver), bestStreak.value));
   // Follows the score left: the shortest finish within the visit's darts, else the setup route
   const route = computed(() => {
@@ -81,6 +86,7 @@ export function useCheckoutStreak({ limit = 9, brackets, order = "random", count
   function startTarget() {
     target.value = pickScore();
     remaining.value = target.value;
+    visitStart = target.value;
     visitDarts.value = [];
     visit.value = 1;
     thrown.value = 0;
@@ -112,25 +118,57 @@ export function useCheckoutStreak({ limit = 9, brackets, order = "random", count
     schedule(advance, RESULT_PAUSE_MS);
   }
 
-  function endVisit() {
+  function startVisit() {
+    visitStart = remaining.value;
+    visitDarts.value = [];
+    visit.value += 1;
+    phase.value = "playing";
+  }
+
+  function endVisit(pause = true) {
     if (finiteLimit && thrown.value >= limit) {
       finishTarget(false);
       return;
     }
+    if (!pause) {
+      startVisit();
+      return;
+    }
     phase.value = "visit";
-    schedule(() => {
-      visitDarts.value = [];
-      visit.value += 1;
-      phase.value = "playing";
-    }, VISIT_PAUSE_MS);
+    schedule(startVisit, VISIT_PAUSE_MS);
   }
 
-  function pushDart(input) {
+  // Like 501: back to the score before the visit and its remaining darts are lost.
+  // Zen: only the offending dart is void, the visit goes on from the same score.
+  function triggerBust(input) {
+    const dart = { ...input, bust: true };
+    targetDarts.push(dart);
+    bustUndo = { darts: visitDarts.value, remaining: remaining.value, thrown: thrown.value };
+    thrown.value += 1;
+    if (zen) {
+      visitDarts.value = [...visitDarts.value, dart];
+    } else {
+      thrown.value += DARTS_PER_VISIT - visitDarts.value.length - 1;
+      remaining.value = visitStart;
+      visitDarts.value = [];
+    }
+    phase.value = "bust";
+    schedule(() => {
+      bustUndo = null;
+      if (!zen || visitDarts.value.length === DARTS_PER_VISIT) endVisit(false);
+      else phase.value = "playing";
+    }, BUST_PAUSE_MS);
+  }
+
+  function pushDart(dart) {
     if (locked.value || gameOver.value) return;
-    const left = remaining.value - input.pts;
-    const finished = left === 0 && isDoubleOut(input);
-    // Bust (below 2, or 0 without a double): only this dart is void, the visit goes on
-    const dart = !finished && left <= 1 ? { ...input, bust: true } : input;
+    const left = remaining.value - dart.pts;
+    const finished = left === 0 && isDoubleOut(dart);
+    // Bust: below 2, or 0 without a double
+    if (!finished && left <= 1) {
+      triggerBust(dart);
+      return;
+    }
     visitDarts.value = [...visitDarts.value, dart];
     targetDarts.push(dart);
     thrown.value += 1;
@@ -140,11 +178,21 @@ export function useCheckoutStreak({ limit = 9, brackets, order = "random", count
       finishTarget(true);
       return;
     }
-    if (!dart.bust) remaining.value = left;
+    remaining.value = left;
     if (visitDarts.value.length === DARTS_PER_VISIT) endVisit();
   }
 
   function undo() {
+    if (phase.value === "bust") {
+      clearTimeout(timer);
+      targetDarts.pop();
+      visitDarts.value = bustUndo.darts;
+      remaining.value = bustUndo.remaining;
+      thrown.value = bustUndo.thrown;
+      bustUndo = null;
+      phase.value = "playing";
+      return;
+    }
     if (locked.value || !visitDarts.value.length) return;
     const dart = visitDarts.value[visitDarts.value.length - 1];
     visitDarts.value = visitDarts.value.slice(0, -1);
@@ -172,6 +220,7 @@ export function useCheckoutStreak({ limit = 9, brackets, order = "random", count
     dartsLeft,
     limit,
     locked,
+    bust,
     streak,
     bestStreak,
     record,
