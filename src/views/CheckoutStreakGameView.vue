@@ -38,7 +38,7 @@ const bestEver = ref(0)
 dbStore.fetchBestCheckoutStreak().then((best) => { bestEver.value = best })
 
 const {
-  target, remaining, visitDarts, visit, visitsTotal, dartsLeft, limit, locked,
+  target, remaining, visitDarts, visit, visitsTotal, thrown, dartsLeft, limit, locked,
   streak, record, results, lastResult, gameOver, route, bracket, progress, sessionStats,
   pushDart, undo, endSession, cleanup,
 } = useCheckoutStreak({ ...settings, bestEver })
@@ -64,6 +64,11 @@ watch(gameOver, async (over) => {
   const stats = await dbStore.fetchProfileStats()
   newBadges.value = await badgeStore.checkSessionBadges(stats)
 })
+
+// With the option off, a revealed route hides again on the next dart: the player has to
+// memorise it and adapt to the new score alone
+const routeVisible = ref(settings.showRoute)
+watch(thrown, () => { routeVisible.value = settings.showRoute })
 
 // Like Calcul: the header and the panel turn green or red once the checkout is over
 const feedback = computed(() => (lastResult.value ? (lastResult.value.success ? 'ok' : 'ko') : null))
@@ -125,11 +130,13 @@ onUnmounted(() => cleanup())
         :remaining="remaining"
         :target="target"
         :points="bracket?.points ?? 1"
-        :route="settings.showRoute ? route : null"
+        :route="route"
+        :route-visible="routeVisible"
         :darts-left="dartsLeft"
         :darts-total="limit"
         :streak="streak"
         :record="record"
+        @toggle-route="routeVisible = !routeVisible"
       />
     </template>
 
@@ -142,6 +149,7 @@ onUnmounted(() => cleanup())
     <GameInput
       :darts="visitDarts"
       force-dart
+      scored
       :locked="locked"
       @dart="pushDart"
       @miss="pushDart(MISS)"

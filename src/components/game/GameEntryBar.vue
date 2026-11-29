@@ -10,6 +10,7 @@ const props = defineProps({
   value:    { type: String,  default: '' },       // typed visit total (volley mode)
   bust:     { type: Boolean, default: false },
   locked:   { type: Boolean, default: false },
+  scored:   { type: Boolean, default: false }, // misses turn red, like the warmup pad
 })
 
 const emit = defineEmits(['select', 'erase'])
@@ -40,7 +41,7 @@ function selectMode(id) {
 </script>
 
 <template>
-  <div class="entry-bar">
+  <div class="entry-bar" :class="{ 'entry-bar--scored': scored }">
     <button
       class="entry-bar__btn"
       :aria-label="`Mode de saisie : ${options.find(o => o.id === mode)?.label}`"
@@ -190,6 +191,12 @@ function selectMode(id) {
       border-color: $surface;
       color: $error;
     }
+  }
+
+  &--scored &__slot--miss {
+    background: $error;
+    border-color: $error;
+    color: $white;
   }
 
   &__backdrop {

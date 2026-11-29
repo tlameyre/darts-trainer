@@ -1,20 +1,24 @@
 <script setup>
 import { computed } from 'vue'
+import AppIcon from '../AppIcon.vue'
 import StreakDarts from './StreakDarts.vue'
 
 const props = defineProps({
   remaining: { type: Number, required: true },
   target: { type: Number, required: true },
   points: { type: Number, required: true }, // worth of the checkout
-  route: { type: Array, default: null }, // recommended darts; null hides the route
+  route: { type: Array, default: () => [] }, // recommended darts for the score left
+  routeVisible: Boolean,
   dartsLeft: { type: Number, default: Infinity },
   dartsTotal: { type: Number, default: Infinity },
   streak: { type: Number, required: true },
   record: { type: Number, required: true },
 })
 
+defineEmits(['toggle-route'])
+
 // Always three cells, like three darts
-const routeCells = computed(() => Array.from({ length: 3 }, (_, i) => props.route?.[i]?.label ?? null))
+const routeCells = computed(() => Array.from({ length: 3 }, (_, i) => props.route[i]?.label ?? null))
 </script>
 
 <template>
@@ -27,15 +31,26 @@ const routeCells = computed(() => Array.from({ length: 3 }, (_, i) => props.rout
         <span class="streak-panel__value">{{ remaining }}</span>
       </div>
 
-      <div v-if="route" class="streak-panel__route">
-        <span class="streak-panel__kicker">Route conseillée</span>
+      <div class="streak-panel__route">
+        <button
+          class="streak-panel__kicker streak-panel__toggle"
+          :class="{ 'streak-panel__toggle--masked': !routeVisible }"
+          :aria-pressed="routeVisible"
+          @click="$emit('toggle-route')"
+        >
+          <AppIcon :name="routeVisible ? 'eye-slash' : 'eye'" width="1.4em" height="1.4em" />
+          {{ routeVisible ? 'Route conseillée' : 'Voir la route' }}
+        </button>
         <div class="streak-panel__cells">
           <span
             v-for="(label, i) in routeCells"
             :key="i"
             class="streak-panel__cell"
-            :class="{ 'streak-panel__cell--empty': !label }"
-          >{{ label }}</span>
+            :class="{
+              'streak-panel__cell--empty': routeVisible && !label,
+              'streak-panel__cell--masked': !routeVisible,
+            }"
+          >{{ routeVisible ? label : '' }}</span>
         </div>
       </div>
     </div>
@@ -105,6 +120,21 @@ const routeCells = computed(() => Array.from({ length: 3 }, (_, i) => props.rout
 
   &__route { align-items: flex-end; gap: $gap-xxs; padding-bottom: $padding-xs; }
 
+  &__toggle {
+    display: flex;
+    align-items: center;
+    gap: $gap-xxs;
+    padding: 0;
+    background: none;
+    color: inherit;
+
+    &--masked {
+      padding: $padding-xxs $padding-xs;
+      border-radius: $radius-sm;
+      background: rgba($black, 0.22);
+    }
+  }
+
   &__cells {
     display: flex;
     flex-direction: column;
@@ -126,6 +156,11 @@ const routeCells = computed(() => Array.from({ length: 3 }, (_, i) => props.rout
     &--empty {
       background: transparent;
       border: $border-md solid rgba($white, 0.45);
+    }
+
+    &--masked {
+      background: transparent;
+      border: $border-md dashed rgba($white, 0.55);
     }
   }
 

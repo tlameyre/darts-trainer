@@ -13,6 +13,7 @@ const props = defineProps({
   forceDart:  { type: Boolean, default: false },
   // Next tap picks the aimed target, not the hit: miss/bust are disabled
   targeting:  { type: Boolean, default: false },
+  scored:     { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['dart', 'miss', 'bust', 'validate', 'undo'])
@@ -72,6 +73,7 @@ function undo() {
       :value="volleyStr"
       :bust="bust"
       :locked="locked"
+      :scored="scored"
       @select="selectMode"
       @erase="erase"
     />

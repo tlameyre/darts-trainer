@@ -1,5 +1,5 @@
 import { ref, computed, toValue } from "vue";
-import { CHECKOUT_SCORES, getCheckout, bracketOf, bracketPoints, isDoubleOut } from "./useCheckouts.js";
+import { CHECKOUT_SCORES, getCheckout, allRoutes, bracketOf, bracketPoints, isDoubleOut } from "./useCheckouts.js";
 
 const DARTS_PER_VISIT = 3;
 // Time left on screen so the player sees the third dart / the verdict before the game moves on
@@ -26,7 +26,6 @@ export function useCheckoutStreak({ limit = 9, brackets, order = "random", count
 
   const target = ref(null);
   const remaining = ref(0);
-  const visitStart = ref(0);
   const visitDarts = ref([]);
   const visit = ref(1);
   const thrown = ref(0);
@@ -46,7 +45,14 @@ export function useCheckoutStreak({ limit = 9, brackets, order = "random", count
   const visitsTotal = finiteLimit ? limit / DARTS_PER_VISIT : Infinity;
   const locked = computed(() => phase.value !== "playing");
   const record = computed(() => Math.max(toValue(bestEver), bestStreak.value));
-  const route = computed(() => getCheckout(target.value)?.primary ?? []);
+  // Follows the score left: the shortest finish within the visit's darts, else the setup route
+  const route = computed(() => {
+    const dartsInVisit = phase.value === "visit" ? DARTS_PER_VISIT : DARTS_PER_VISIT - visitDarts.value.length;
+    const finish = allRoutes(remaining.value)
+      .filter((r) => r.length <= dartsInVisit)
+      .sort((a, b) => a.length - b.length)[0];
+    return finish ?? getCheckout(remaining.value)?.primary ?? [];
+  });
   const bracket = computed(() => bracketOf(target.value));
   const progress = computed(() => ({ index: results.value.length + 1, total: count }));
   const sessionStats = computed(() => ({
@@ -75,7 +81,6 @@ export function useCheckoutStreak({ limit = 9, brackets, order = "random", count
   function startTarget() {
     target.value = pickScore();
     remaining.value = target.value;
-    visitStart.value = target.value;
     visitDarts.value = [];
     visit.value = 1;
     thrown.value = 0;
@@ -114,33 +119,28 @@ export function useCheckoutStreak({ limit = 9, brackets, order = "random", count
     }
     phase.value = "visit";
     schedule(() => {
-      visitStart.value = remaining.value;
       visitDarts.value = [];
       visit.value += 1;
       phase.value = "playing";
     }, VISIT_PAUSE_MS);
   }
 
-  function pushDart(dart) {
+  function pushDart(input) {
     if (locked.value || gameOver.value) return;
+    const left = remaining.value - input.pts;
+    const finished = left === 0 && isDoubleOut(input);
+    // Bust (below 2, or 0 without a double): only this dart is void, the visit goes on
+    const dart = !finished && left <= 1 ? { ...input, bust: true } : input;
     visitDarts.value = [...visitDarts.value, dart];
     targetDarts.push(dart);
     thrown.value += 1;
 
-    const left = remaining.value - dart.pts;
-    if (left === 0 && isDoubleOut(dart)) {
+    if (finished) {
       remaining.value = 0;
       finishTarget(true);
       return;
     }
-    // Bust (below 2, or 0 without a double): the visit is void and its remaining darts are lost
-    if (left <= 1) {
-      remaining.value = visitStart.value;
-      thrown.value += DARTS_PER_VISIT - visitDarts.value.length;
-      endVisit();
-      return;
-    }
-    remaining.value = left;
+    if (!dart.bust) remaining.value = left;
     if (visitDarts.value.length === DARTS_PER_VISIT) endVisit();
   }
 
@@ -150,7 +150,7 @@ export function useCheckoutStreak({ limit = 9, brackets, order = "random", count
     visitDarts.value = visitDarts.value.slice(0, -1);
     targetDarts.pop();
     thrown.value -= 1;
-    remaining.value += dart.pts;
+    if (!dart.bust) remaining.value += dart.pts;
   }
 
   function endSession() {
