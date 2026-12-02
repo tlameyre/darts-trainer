@@ -1,14 +1,14 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { BADGES, BADGE_CATEGORIES } from '../data/badges.js'
 import { useBadgeStore } from '../store/badgeStore.js'
 import { useDbStore } from '../store/dbStore.js'
 import AppIcon from '../components/AppIcon.vue'
+import BadgeCategoryBar from '../components/badges/BadgeCategoryBar.vue'
 import BadgeDetailModal from '../components/badges/BadgeDetailModal.vue'
 import BadgeIcon from '../components/badges/BadgeIcon.vue'
 import IconButton from '../components/IconButton.vue'
-import SectionTitle from '../components/SectionTitle.vue'
 
 const router      = useRouter()
 const badgeStore  = useBadgeStore()
@@ -19,6 +19,42 @@ const userBadges    = ref([])
 const stats         = ref(null)
 const selectedBadge = ref(null)
 const showModal     = ref(false)
+const root          = ref(null)
+const top           = ref(null)
+const summary       = ref(null)
+const activeId      = ref(null)
+const summaryGone   = ref(false)
+
+// Active category = last section whose top has crossed under the sticky bars
+function updateActive() {
+  const offset = (top.value?.offsetHeight ?? 0) + 16
+  let current = null
+  for (const cat of categories.value) {
+    const el = document.getElementById(cat.id)
+    if (el && el.getBoundingClientRect().top <= offset) current = cat.id
+  }
+  activeId.value = current
+  summaryGone.value = (summary.value?.getBoundingClientRect().bottom ?? 0) <= (top.value?.offsetHeight ?? 0)
+}
+
+function scrollToCategory(id) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+let resizeObserver
+onMounted(() => {
+  window.addEventListener('scroll', updateActive, { passive: true })
+  resizeObserver = new ResizeObserver(() => {
+    root.value?.style.setProperty('--top-height', `${top.value.offsetHeight}px`)
+    updateActive()
+  })
+  resizeObserver.observe(top.value)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', updateActive)
+  resizeObserver?.disconnect()
+})
 
 onMounted(async () => {
   const [b, s] = await Promise.all([badgeStore.fetchUserBadges(), dbStore.fetchProfileStats()])
@@ -34,11 +70,15 @@ function enrichBadge(badge) {
   return { ...badge, unlockedAt: unlocked?.unlockedAt ?? null }
 }
 
+function slugify(name) {
+  return name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')
+}
+
 // Badges groupés par catégorie
 const categories = computed(() =>
   BADGE_CATEGORIES.map(cat => {
     const badges = BADGES.filter(b => b.category === cat.name).map(enrichBadge)
-    return { ...cat, badges, unlocked: badges.filter(b => b.unlockedAt).length }
+    return { ...cat, id: `cat-${slugify(cat.name)}`, badges, unlocked: badges.filter(b => b.unlockedAt).length }
   })
 )
 
@@ -63,7 +103,8 @@ const percent = computed(() => Math.round((unlockedCount.value / BADGES.length) 
 </script>
 
 <template>
-  <div class="badges">
+  <div ref="root" class="badges">
+    <div ref="top" class="badges__top">
     <header class="badges__header">
       <div class="badges__header-row">
         <div class="badges__heading">
@@ -80,18 +121,37 @@ const percent = computed(() => Math.round((unlockedCount.value / BADGES.length) 
         <span class="badges__total-label badges__total-label--bar">badges obtenus</span>
       </div>
     </header>
+    <BadgeCategoryBar
+      :categories="categories"
+      :active="activeId"
+      class="badges__nav"
+      :class="{ 'badges__nav--shown': summaryGone }"
+      @select="scrollToCategory"
+    />
+    </div>
 
     <main class="badges__main">
-      <section class="badges__summary" aria-label="Résumé par catégorie">
-        <div v-for="cat in categories" :key="cat.name" class="badges__tile" :style="{ '--cat-color': cat.color }">
+      <section ref="summary" class="badges__summary" aria-label="Résumé par catégorie">
+        <a
+          v-for="cat in categories"
+          :key="cat.name"
+          :href="`#${cat.id}`"
+          class="badges__tile"
+          :style="{ '--cat-color': cat.color }"
+          @click.prevent="scrollToCategory(cat.id)"
+        >
           <span class="badges__tile-name">{{ cat.name }}</span>
           <span class="badges__tile-count">{{ cat.unlocked }}<span class="badges__tile-max"> / {{ cat.badges.length }}</span></span>
           <span class="badges__tile-bar"><span class="badges__tile-fill" :style="{ width: `${Math.round(cat.unlocked / cat.badges.length * 100)}%` }" /></span>
-        </div>
+        </a>
       </section>
 
-      <section v-for="cat in categories" :key="cat.name" class="badges__category">
-        <SectionTitle :title="cat.name" :count="`${cat.unlocked} / ${cat.badges.length}`" ruled class="badges__category-title" :style="{ '--cat-color': cat.color }" />
+      <section v-for="cat in categories" :id="cat.id" :key="cat.name" class="badges__category" :style="{ '--cat-color': cat.color }">
+        <div class="badges__category-title">
+          <h2 class="badges__category-name">{{ cat.name }}</h2>
+          <span class="badges__category-bar"><span class="badges__category-fill" :style="{ width: `${Math.round(cat.unlocked / cat.badges.length * 100)}%` }" /></span>
+          <span class="badges__category-count">{{ cat.unlocked }} / {{ cat.badges.length }}</span>
+        </div>
 
         <div class="badges__grid">
           <button
@@ -138,10 +198,13 @@ const percent = computed(() => Math.round((unlockedCount.value / BADGES.length) 
   flex-direction: column;
   min-height: 100dvh;
 
-  &__header {
+  &__top {
     position: sticky;
     top: 0;
     z-index: 10;
+  }
+
+  &__header {
     display: flex;
     flex-direction: column;
     gap: $gap-sm;
@@ -211,9 +274,9 @@ const percent = computed(() => Math.round((unlockedCount.value / BADGES.length) 
   }
 
   &__summary {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: $gap-xs;
+    display: none;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: $gap-sm;
   }
 
   &__tile {
@@ -224,6 +287,7 @@ const percent = computed(() => Math.round((unlockedCount.value / BADGES.length) 
     border-radius: $radius-xs;
     background: var(--cat-color);
     color: $white;
+    text-decoration: none;
   }
 
   &__tile-name {
@@ -266,17 +330,49 @@ const percent = computed(() => Math.round((unlockedCount.value / BADGES.length) 
     display: flex;
     flex-direction: column;
     gap: $gap-sm;
+    scroll-margin-top: calc(var(--top-height, 0px) + #{$padding-md});
   }
 
-  // Coloured square before the category name
-  &__category-title :deep(.section-title__text)::before {
-    content: '';
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    margin-right: $gap-xs;
+  &__category-title {
+    display: flex;
+    align-items: center;
+    gap: $gap-sm;
+    padding-bottom: $padding-xs;
+    border-bottom: $border-lg solid $black;
+  }
+
+  &__category-name {
+    @include title-lg;
+    display: flex;
+    align-items: center;
+    gap: $gap-xs;
+
+    &::before {
+      content: '';
+      width: 12px;
+      height: 12px;
+      border-radius: $radius-xs;
+      background: var(--cat-color);
+    }
+  }
+
+  &__category-bar {
+    flex: 1;
+    height: 6px;
     border-radius: $radius-xs;
+    background: $border-color;
+    overflow: hidden;
+  }
+
+  &__category-fill {
+    display: block;
+    height: 100%;
     background: var(--cat-color);
+  }
+
+  &__category-count {
+    @include text-xs;
+    color: $muted;
   }
 
   &__grid {
@@ -361,6 +457,8 @@ const percent = computed(() => Math.round((unlockedCount.value / BADGES.length) 
 
 @media (min-width: $bp-laptop) {
   .badges {
+    &__nav:not(&__nav--shown) { display: none; }
+
     &__header {
       gap: $gap-md;
       padding: calc(#{$padding-xl} + env(safe-area-inset-top)) $padding-xxl $padding-lg;
@@ -383,10 +481,10 @@ const percent = computed(() => Math.round((unlockedCount.value / BADGES.length) 
       @include nav-safe-bottom($padding-xl);
     }
 
-    &__summary {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: $gap-sm;
-    }
+    &__summary { display: grid; }
+
+    &__category-name { @include title-xl; }
+    &__category-count { @include text-sm; }
 
     &__tile { padding: $padding-md; }
     &__tile-name { @include title-xl; }
