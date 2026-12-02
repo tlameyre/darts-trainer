@@ -228,7 +228,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <template v-if="revealed">
           <div class="deck__grades">
             <AppButton size="md" variant="secondary" icon="undo" @click="grade(false)">À revoir</AppButton>
-            <AppButton size="md" tone="amber" icon="check" @click="grade(true)">Acquis</AppButton>
+            <AppButton size="md" tone="cyan" icon="check" @click="grade(true)">Acquis</AppButton>
           </div>
           <span v-if="!isLaptop" class="deck__swipe-hint">ou glisse la carte : ← à revoir · acquis →</span>
         </template>

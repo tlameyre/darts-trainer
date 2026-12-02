@@ -2,7 +2,7 @@ export const STATS_MODES = [
   { id: 'score',    label: 'Calcul',       color: '#EB6343' },
   { id: 'warmup',   label: 'Échauffement', color: '#1D4ED8' },
   { id: 'x01',      label: '501',          color: '#047857' },
-  { id: 'checkout', label: 'Checkouts',    color: '#B45309' },
+  { id: 'checkout', label: 'Checkouts',    color: '#0891B2' },
   { id: 'streak',   label: 'Série',        color: '#9F1239' },
   { id: 'jdc',      label: 'JDC',          color: '#4D7C0F' },
 ]

@@ -5,7 +5,7 @@ import { BOARD_SIZE, bandPath, bandCenter } from '../../data/dartboardSectors.js
 
 const props = defineProps({
   route: { type: Array, default: () => [] }, // Dart[] { type, sector, pts, label }
-  tone: { type: String, default: 'amber', validator: (v) => ['amber', 'ink'].includes(v) },
+  tone: { type: String, default: 'cyan', validator: (v) => ['cyan', 'ink'].includes(v) },
 })
 
 // Dart -> aimed band (a single aims at the big outer single)

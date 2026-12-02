@@ -70,7 +70,7 @@ onUnmounted(() => cleanup())
 </script>
 
 <template>
-  <GameLayout v-if="gameOver" title="Fin de partie" tone="amber" over @exit="backToSettings">
+  <GameLayout v-if="gameOver" title="Fin de partie" tone="cyan" over @exit="backToSettings">
     <template #over>
       <CheckoutRecap
         :variant="isQuiz ? 'quiz' : 'review'"
@@ -91,7 +91,7 @@ onUnmounted(() => cleanup())
   <GameLayout
     v-else-if="isQuiz"
     title="Quiz noté"
-    tone="amber"
+    tone="cyan"
     :feedback="quizResult?.tone ?? null"
     stack
     @exit="backToSettings"
@@ -125,7 +125,7 @@ onUnmounted(() => cleanup())
     />
   </GameLayout>
 
-  <GameLayout v-else title="Révision" tone="amber" plain @exit="backToSettings">
+  <GameLayout v-else title="Révision" tone="cyan" plain @exit="backToSettings">
     <template #header-right>
       <GameHeaderButton icon="check" label="Terminer" @click="endSession" />
     </template>

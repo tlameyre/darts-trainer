@@ -114,7 +114,7 @@ const inLegDetail = ref(false)
 const jdcPart = ref(null)
 watch(() => [props.show, props.session?.id], () => { inLegDetail.value = false; jdcPart.value = null })
 
-const HEADER_TONES = { score: 'orange', warmup: 'blue', checkout: 'amber', streak: 'wine', jdc: 'lime' }
+const HEADER_TONES = { score: 'orange', warmup: 'blue', checkout: 'cyan', streak: 'wine', jdc: 'lime' }
 
 // A saved online match carries its context in the session settings
 const headerTone = computed(() => props.mode === 'x01'
