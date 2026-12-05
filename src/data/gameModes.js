@@ -33,8 +33,8 @@ export const GAME_MODES = [
   {
     id: "checkout",
     label: "Checkouts",
-    color: "#B45309",
-    ink: "#B45309",
+    color: "#0891B2",
+    ink: "#0E7490",
     icon: "checkout",
     settingsRoute: "checkout-settings",
     description: "Trouve la route de chaque score, en révision ou en quiz.",

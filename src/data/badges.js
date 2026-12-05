@@ -10,7 +10,7 @@ export const BADGE_CATEGORIES = [
   { name: '501',              color: '#047857' },
   { name: 'Échauffement',     color: '#1D4ED8' },
   { name: 'Calcul',           color: '#EB6343' },
-  { name: 'Checkout',         color: '#B45309' },
+  { name: 'Checkout',         color: '#0891B2' },
   { name: 'Checkout Streak',  color: '#9F1239' },
   { name: 'JDC Challenge',    color: '#4D7C0F' },
   { name: 'Tournoi',         color: '#B45309' },
