@@ -69,7 +69,7 @@ export function useDarts({ difficulty, maxQuestions, timeLimit, doubleValidation
       { type: "single", chance: 0.35 },
       { type: "double", chance: 0.24 },
       { type: "triple", chance: 0.26 },
-      { type: "bull", label: "DBull", pts: 25, chance: 0.07 },
+      { type: "bull", label: "SB", pts: 25, chance: 0.07 },
       { type: "bull", label: "Bull", pts: 50, chance: 0.05 },
     ],
   };

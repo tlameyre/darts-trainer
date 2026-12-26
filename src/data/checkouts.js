@@ -739,21 +739,21 @@ export const CHECKOUTS = {
   },
   67: {
     primary: [
-      { type: "triple", sector: 9, pts: 27, label: "T9" },
-      { type: "double", sector: 20, pts: 40, label: "D20" },
+      { type: "triple", sector: 17, pts: 51, label: "T17" },
+      { type: "double", sector: 8, pts: 16, label: "D8" },
     ],
     backup: {
       darts: [
-        { type: "single", sector: 9, pts: 9, label: "9" },
-        { type: "single", sector: 18, pts: 18, label: "18" },
+        { type: "single", sector: 17, pts: 17, label: "17" },
+        { type: "single", sector: 10, pts: 10, label: "10" },
         { type: "double", sector: 20, pts: 40, label: "D20" },
       ],
       leaves: null,
     },
     options: [
       [
-        { type: "triple", sector: 17, pts: 51, label: "T17" },
-        { type: "double", sector: 8, pts: 16, label: "D8" },
+        { type: "triple", sector: 9, pts: 27, label: "T9" },
+        { type: "double", sector: 20, pts: 40, label: "D20" },
       ],
       [
         { type: "single", sector: 17, pts: 17, label: "17" },
