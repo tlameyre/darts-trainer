@@ -192,7 +192,7 @@ Quand tu intègres des écrans ou éléments issus de Claude Design (onglet « N
 - Les matchs sont dans `src/data/proMatches.js`. Une volée est soit une chaîne de fléchettes (`"T20 T20 19"`, rejouée fléchette par fléchette), soit un total (rejouée d'un coup).
   - Fléchettes : `scripts/build-pro-match-pdc.mjs` à partir du déroulé copié depuis pdc.tv (HTML non commité). À préférer. La finale 2026 a été lue directement dans le DOM de la page ; la manche 2 du set 4, absente de pdc.tv, reste en total.
   - Totaux : `scripts/build-pro-match.mjs` à partir des scores restants par visite (Flashscore, onglet « Déroulement du match »), bruts dans `scripts/raw/`.
-- Les manches perdues par le pro sont incomplètes : la suite est simulée : volées moyennes (`fallbackAverage`) au-dessus de 170, puis fléchette par fléchette avec le % checkout du tournoi (`tournamentCheckoutPct`).
+- Les manches perdues par le pro sont incomplètes, et les manches au-delà du vrai match n'existent pas : elles sont simulées fléchette par fléchette (précision au triple `TREBLE_HIT_RATE` calée sur les moyennes réelles, % checkout du tournoi `tournamentCheckoutPct`).
 - Un badge « trophée » par match (`badgeId`), débloqué uniquement en format complet (`setsToWin` du vrai match).
 
 ## Ce qu'il ne faut pas faire

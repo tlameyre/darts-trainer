@@ -1,9 +1,9 @@
 import { ref, computed } from 'vue'
-import { simulateAIVolley } from './useX01AI.js'
 import { getCheckout, isDoubleOut } from './useCheckouts.js'
 
-// Share of darts at a treble (or the bull) that a pro hits when simulating a finish
-const TREBLE_HIT_RATE = 0.4
+// Share of darts at a treble (or the bull) that hit: calibrated so simulated legs match the real match averages
+const TREBLE_HIT_RATE = 0.54
+
 
 // Matches recorded as totals only do not tell the darts of a checkout: estimate from the finish
 function estimateFinishDarts(score) {
@@ -11,10 +11,10 @@ function estimateFinishDarts(score) {
   return score <= 110 ? 2 : 3
 }
 
-function toVolley({ score, bust = false, isCheckout = false }) {
+function toVolley(score, isCheckout) {
   return {
     darts: [{ pts: score, type: 'volley', label: String(score), sector: null }],
-    bust,
+    bust: false,
     score,
     ...(isCheckout ? { dartsToFinish: estimateFinishDarts(score) } : {}),
   }
@@ -30,24 +30,32 @@ function parseDart(token) {
   return { type, sector, pts: sector * factor, label: token }
 }
 
+function missedTreble(sector) {
+  if (sector !== 20) return String(sector)
+  const roll = Math.random()
+  if (roll < 0.7) return '20'
+  return roll < 0.85 ? '5' : '1'
+}
+
 // A missed double lands either outside the board or in the single of the same number
 function simulateDart(aim, checkoutRate) {
-  if (aim.type === 'single' || aim.pts === 25) return aim.label
+  if (aim.pts === 25) return '25'
+  if (aim.type === 'single') return aim.label
   if (aim.type === 'bull') return Math.random() < TREBLE_HIT_RATE ? 'BULL' : '25'
-  if (aim.type === 'triple') return Math.random() < TREBLE_HIT_RATE ? aim.label : String(aim.sector)
+  if (aim.type === 'triple') return Math.random() < TREBLE_HIT_RATE ? aim.label : missedTreble(aim.sector)
   if (Math.random() < checkoutRate) return aim.label
   return Math.random() < 0.5 ? '0' : String(aim.sector)
 }
 
-// Plays the finish dart by dart along the recommended routes, so the tournament checkout rate applies per double
-function simulateFinishVisit(remaining, checkoutRate) {
+// Scores on T20, then follows the recommended routes, so the checkout rate applies per dart at a double
+function simulateVisit(remaining, checkoutRate) {
   const tokens = []
   let left = remaining
   while (tokens.length < 3 && left > 1) {
     const lastDartOnBull = left === 50 && tokens.length === 2
     const aim = lastDartOnBull
       ? parseDart('BULL')
-      : getCheckout(left)?.primary[0] ?? { type: 'triple', sector: 20, label: 'T20' }
+      : getCheckout(left)?.primary[0] ?? parseDart('T20')
     const token = simulateDart(aim, checkoutRate)
     tokens.push(token)
     left -= parseDart(token).pts
@@ -72,7 +80,8 @@ function toDartVolley(visit, remaining) {
 
 /**
  * Replays a real pro match leg by leg against the human, who takes the opponent's place.
- * Sets and legs follow the real format; the pro's visits come from the match data.
+ * Sets and legs follow the real format; the pro's visits come from the match data,
+ * and are simulated for what was never played.
  *
  * @param {object} match      - entry of PRO_MATCHES
  * @param {number} setsToWin  - sets needed to win (the real match uses match.setsToWin)
@@ -86,7 +95,6 @@ export function useProReplay(match, setsToWin) {
   const proLegs     = ref(0)
   const leg         = ref(null)
   const visitIndex  = ref(0)
-  let fallbackCursor = 0
 
   const otherSide = side => (side === 'pro' ? 'human' : 'pro')
 
@@ -98,15 +106,11 @@ export function useProReplay(match, setsToWin) {
   const legStarter = computed(() =>
     legInSet.value % 2 === 1 ? setStarter(setNumber.value) : otherSide(setStarter(setNumber.value)))
 
-  // The real leg at this position when the starter matches, else a leg the pro won with the same starter
+  // The real leg at this position when the starter matches, else an empty one: fully simulated
   function pickLeg() {
     const proStarts = legStarter.value === 'pro'
-    const realLegs  = match.legs.filter(l => l.set === setNumber.value)
-    const real      = realLegs[legInSet.value - 1]
-    if (real && real.proStarts === proStarts) return real
-
-    const pool = match.legs.filter(l => l.proStarts === proStarts && l.proWon)
-    return pool[fallbackCursor++ % pool.length]
+    const real      = match.legs.filter(l => l.set === setNumber.value)[legInSet.value - 1]
+    return real?.proStarts === proStarts ? real : { visits: [] }
   }
 
   function beginLeg() {
@@ -115,17 +119,13 @@ export function useProReplay(match, setsToWin) {
     return legStarter.value
   }
 
-  // Next volley of the pro. `remaining` is only used once the recorded visits are exhausted.
+  // Next volley of the pro, simulated once the recorded visits are exhausted
   function nextProVolley(remaining) {
     const planned = leg.value.visits[visitIndex.value++]
     if (typeof planned === 'string') return toDartVolley(planned, remaining)
-    if (planned != null) return toVolley({ score: planned, isCheckout: planned === remaining })
+    if (planned != null) return toVolley(planned, planned === remaining)
 
-    const checkoutRate = match.tournamentCheckoutPct / 100
-    if (remaining <= 170) return toDartVolley(simulateFinishVisit(remaining, checkoutRate), remaining)
-
-    const sim = simulateAIVolley(remaining, { avgVolley: match.fallbackAverage, checkoutRate })
-    return toVolley({ score: sim.score, bust: sim.bust })
+    return toDartVolley(simulateVisit(remaining, match.tournamentCheckoutPct / 100), remaining)
   }
 
   // Records the leg result and moves to the next leg / set. Returns who won the match, or null.

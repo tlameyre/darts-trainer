@@ -22,7 +22,6 @@ export const PRO_MATCHES = [
     // Who throws first in set 1: the human takes the opponent's place
     firstSetStarter: "human",
     // Used when the pro runs out of recorded visits (legs he lost) or the match outlasts the real one
-    fallbackAverage: 103,
     // Darts at a double over the whole tournament: 103/196
     tournamentCheckoutPct: 53,
     stats: { average: 106.02, oneEighties: 16, checkoutPct: 46, highestCheckout: 170 },
@@ -73,7 +72,6 @@ export const PRO_MATCHES = [
     setsToWin: 7,
     legsPerSet: 3,
     firstSetStarter: "human",
-    fallbackAverage: 100,
     // 103/238
     tournamentCheckoutPct: 43,
     stats: { average: 102.73, oneEighties: 12, checkoutPct: 52, highestCheckout: 130 },
