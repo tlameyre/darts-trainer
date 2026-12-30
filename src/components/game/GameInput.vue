@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 import GameEntryBar from './GameEntryBar.vue'
 import DartboardEntry from './DartboardEntry.vue'
 import NumericKeypad from './NumericKeypad.vue'
@@ -20,6 +20,12 @@ const emit = defineEmits(['dart', 'miss', 'bust', 'validate', 'undo'])
 
 const mode = ref('volley')
 const volleyStr = ref('')
+
+// Darts thrown for the player (replayed pro) show in the slots even in volley mode
+const barMode = computed(() => {
+  const thrown = props.locked && props.darts.length > 0 && props.darts[0].type !== 'volley'
+  return mode.value === 'volley' && thrown ? 'dart' : mode.value
+})
 
 // Le tour peut passer à l'adversaire pendant la saisie (match en ligne)
 watch(() => props.locked, (locked) => {
@@ -66,7 +72,7 @@ function undo() {
 <template>
   <div class="game-input">
     <GameEntryBar
-      :mode="mode"
+      :mode="barMode"
       :modes="forceDart ? ['dart', 'board'] : undefined"
       :darts="darts"
       :value-key="valueKey"

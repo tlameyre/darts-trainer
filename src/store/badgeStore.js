@@ -441,6 +441,14 @@ export const useBadgeStore = defineStore('badge', () => {
     return unlockBadges(['profile_complete'])
   }
 
+  // ── Trophée d'un match de pro gagné en format complet ───────────────────────
+
+  async function checkProBadge(badgeId) {
+    if (!getUser()) return []
+    const unlocked = await fetchUnlockedIds()
+    return unlocked.has(badgeId) ? [] : unlockBadges([badgeId])
+  }
+
   // ── Fetch tous les badges utilisateur ────────────────────────────────────────
 
   async function fetchUserBadges() {
@@ -459,7 +467,7 @@ export const useBadgeStore = defineStore('badge', () => {
   return {
     getBadgeProgress,
     checkGameBadges, checkWarmupBadges, checkX01Badges, checkSessionBadges, checkTournamentBadges,
-    checkSpecialThrow, checkProfileBadge,
+    checkSpecialThrow, checkProfileBadge, checkProBadge,
     syncStatBadges, revokeVolumeBadges,
     fetchUserBadges,
   }

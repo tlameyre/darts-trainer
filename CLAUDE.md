@@ -19,8 +19,8 @@ src/
     badges/          # Sous-composants spécifiques aux badges
   views/             # Pages entières, une par route
   store/             # État global : authStore.js, dbStore.js, badgeStore.js, gameStore.js
-  composables/       # Logique réutilisable : useX01.js, useWarmup.js, useDarts.js, useCheckoutStreak.js
-  data/              # Données statiques : badges.js, gameModes.js
+  composables/       # Logique réutilisable : useX01.js, useWarmup.js, useDarts.js, useCheckoutStreak.js, useProReplay.js
+  data/              # Données statiques : badges.js, gameModes.js, proMatches.js
   lib/               # Clients externes : supabase.js
   utils/             # Fonctions pures partagées : formatDuration.js
   styles/            # SCSS global : _variables.scss, _fonts.scss, _base.scss, _reset.scss
@@ -185,6 +185,15 @@ Quand tu intègres des écrans ou éléments issus de Claude Design (onglet « N
 - L'ajouter dans la liste `views` (section "Vues") pour y accéder en un clic
 - Si la vue dépend de données réelles (store, auth, BDD), ajouter aussi une **preview plein écran avec données fictives** — via des props mock optionnelles sur la vue, court-circuitant le store uniquement quand elles sont présentes
 - Le bouton "Fermer" de la preview est positionné en `position: fixed` avec la classe `dev__close-preview`
+
+## Mode « Bats un pro »
+
+- Mode à part (ne pas l'intégrer au 501) : `ProMatchesView` (choix du match + sets à gagner) → `ProMatchGameView`. Réutilise `useX01` avec 2 joueurs (humain + pro) ; le pro est piloté par `useProReplay` via `applyVolley`.
+- Les matchs sont dans `src/data/proMatches.js`. Une volée est soit une chaîne de fléchettes (`"T20 T20 19"`, rejouée fléchette par fléchette), soit un total (rejouée d'un coup).
+  - Fléchettes : `scripts/build-pro-match-pdc.mjs` à partir du déroulé copié depuis pdc.tv (HTML non commité). À préférer. La finale 2026 a été lue directement dans le DOM de la page ; la manche 2 du set 4, absente de pdc.tv, reste en total.
+  - Totaux : `scripts/build-pro-match.mjs` à partir des scores restants par visite (Flashscore, onglet « Déroulement du match »), bruts dans `scripts/raw/`.
+- Les manches perdues par le pro sont incomplètes : la suite est simulée : volées moyennes (`fallbackAverage`) au-dessus de 170, puis fléchette par fléchette avec le % checkout du tournoi (`tournamentCheckoutPct`).
+- Un badge « trophée » par match (`badgeId`), débloqué uniquement en format complet (`setsToWin` du vrai match).
 
 ## Ce qu'il ne faut pas faire
 

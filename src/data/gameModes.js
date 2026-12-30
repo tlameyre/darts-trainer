@@ -97,6 +97,17 @@ export const GAME_MODES = [
     group: "play",
   },
   {
+    id: "pro",
+    label: "Bats un pro",
+    color: "#A16207",
+    ink: "#A16207",
+    icon: "trophy",
+    settingsRoute: "pro-settings",
+    description: "Affronte les vraies volées d'un pro, leg par leg, et gagne le trophée.",
+    players: ["solo"],
+    group: "play",
+  },
+  {
     id: "tournament",
     label: "Tournoi",
     color: "#7C3AED",

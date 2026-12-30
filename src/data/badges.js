@@ -1,4 +1,5 @@
 import { JDC_LEVELS, JDC_PARTS } from './jdc.js'
+import { PRO_MATCHES } from './proMatches.js'
 
 // JDC levels worth a badge (the white level is reached by every finished challenge)
 export const JDC_BADGE_LEVELS = JDC_LEVELS.filter(level => level.min > 0)
@@ -14,6 +15,7 @@ export const BADGE_CATEGORIES = [
   { name: 'Checkout Streak',  color: '#9F1239' },
   { name: 'JDC Challenge',    color: '#4D7C0F' },
   { name: 'Tournoi',         color: '#B45309' },
+  { name: 'Bats un pro',     color: '#A16207' },
   { name: 'Régularité',       color: '#0F766E' },
   { name: 'Lancers spéciaux', color: '#7C3AED' },
 ]
@@ -115,6 +117,12 @@ const RAW_BADGES = [
   { id: 'tournament_won',       label: 'Champion',          description: 'Gagner un tournoi',                               category: 'Tournoi' },
   { id: 'tournament_won_3',     label: 'Dynastie',          description: 'Gagner 3 tournois',                               category: 'Tournoi' },
 
+  // ── Bats un pro ───────────────────────────────────────────
+  ...PRO_MATCHES.map(match => ({
+    id: match.badgeId, label: `Trophée ${match.pro.short} ${match.date.slice(0, 4)}`,
+    description: `Battre ${match.pro.name} sur ${match.event} (${match.title.toLowerCase()}), format complet`, category: 'Bats un pro',
+  })),
+
   // ── Régularité ────────────────────────────────────────────
   { id: 'days_streak_3',        label: 'Trois jours',       description: 'Jouer 3 jours consécutifs',                       category: 'Régularité' },
   { id: 'days_streak_7',        label: 'Une semaine',       description: 'Jouer 7 jours consécutifs',                       category: 'Régularité' },
@@ -163,6 +171,8 @@ const MARKS = {
   ...Object.fromEntries(JDC_BADGE_LEVELS.map(level => [`jdc_level_${level.id}`, String(level.min)])),
   jdc_shanghai_3: '×3', jdc_shanghai_25: '25',
   jdc_doubles_10: '10', jdc_doubles_all: String(JDC_DOUBLES_COUNT), jdc_bull: '50',
+
+  ...Object.fromEntries(PRO_MATCHES.map(match => [match.badgeId, 'PRO'])),
 
   tournament_played: 'T', tournament_won: 'W', tournament_won_3: '×3',
 

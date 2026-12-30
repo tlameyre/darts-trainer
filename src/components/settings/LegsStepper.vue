@@ -9,26 +9,29 @@ const props = defineProps({
   max: { type: Number, default: 9 },
   // Lead-in of the hint, e.g. "Premier à" → "Premier à 2 manches"
   phrase: { type: String, default: 'Premier à' },
+  // Singular noun counted by the stepper, e.g. "set" → "Sets à gagner" / "2 sets"
+  unit: { type: String, default: 'manche' },
 })
 
 const emit = defineEmits(['update:modelValue'])
 
-const hint = computed(() => `${props.phrase} ${props.modelValue} manche${props.modelValue > 1 ? 's' : ''}`)
+const hint = computed(() => `${props.phrase} ${props.modelValue} ${props.unit}${props.modelValue > 1 ? 's' : ''}`)
+const label = computed(() => `${props.unit[0].toUpperCase()}${props.unit.slice(1)}s à gagner`)
 </script>
 
 <template>
-  <SettingsSection label="Manches à gagner" :hint="hint">
+  <SettingsSection :label="label" :hint="hint">
     <div class="legs-stepper">
       <button
         class="legs-stepper__btn"
-        aria-label="Moins de manches"
+        aria-label="Moins"
         :disabled="modelValue <= min"
         @click="emit('update:modelValue', modelValue - 1)"
       ><AppIcon name="minus" :width="24" :height="24" /></button>
       <span class="legs-stepper__value">{{ modelValue }}</span>
       <button
         class="legs-stepper__btn"
-        aria-label="Plus de manches"
+        aria-label="Plus"
         :disabled="modelValue >= max"
         @click="emit('update:modelValue', modelValue + 1)"
       ><AppIcon name="plus" :width="24" :height="24" /></button>

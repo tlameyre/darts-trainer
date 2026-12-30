@@ -247,6 +247,13 @@ function openMockTournamentMatch() {
   router.push({ name: 'x01-game' })
 }
 
+function openMockProGame() {
+  gameStore.gameSettings = {
+    mode: 'pro', matchId: 'littler-van-veen-worlds-2026', startScore: 501, setsToWin: 1, fullFormat: false,
+  }
+  router.push({ name: 'pro-game' })
+}
+
 // --- Preview partie Tactics (données fictives) ---
 const MOCK_TACTICS_PLAYERS = [
   { id: 'mock-me', name: 'Toi', isMe: true },
@@ -691,6 +698,16 @@ const mockProfileData = {
             <button class="dev__btn" @click="onlineLobbyPreview = { match: mockOnlineMatch('accepted'), myId: 'u1' }">Bull — attente (invité)</button>
             <button class="dev__btn" @click="onlineLobbyPreview = { match: mockOnlineMatch('declined'), myId: 'me' }">Invitation refusée</button>
             <button class="dev__btn" @click="challengePreview = 'online'">Alerte défi — 501 en ligne</button>
+          </div>
+        </div>
+    </section>
+
+    <section class="dev__section">
+      <h2 class="dev__section-title">Bats un pro</h2>
+        <div class="dev__group">
+          <div class="dev__buttons">
+            <button class="dev__btn" @click="go('pro-settings')">Réglages Bats un pro</button>
+            <button class="dev__btn" @click="openMockProGame">Partie — 1 set</button>
           </div>
         </div>
     </section>
