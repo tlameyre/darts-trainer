@@ -602,6 +602,7 @@ async function createTournament() {
     &__optional,
     &__hint { @include text-sm; }
     &__input { height: 60px; padding: 0 $padding-md; @include text-lg; }
+    &__input--area { height: auto; padding: $padding-md; }
     &__note { @include text-md; }
     &__format { padding: $padding-lg; }
     &__format-name { @include title-xxl; }
